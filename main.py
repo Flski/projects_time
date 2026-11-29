@@ -2,7 +2,7 @@ from fastapi import FastAPI
 import uvicorn
 from api.routers import routers
 
-app = FastAPI(title="projects_time")
+app = FastAPI(title="projects_time", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(routers)
 
 if __name__ == "__main__":
