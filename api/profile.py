@@ -63,7 +63,7 @@ async def update_login_p(request: Request, login: str, data: TokenPayload=Depend
     password = form.get("password")
     login_ = form.get("login")
     update_login_f = await update_login(user[1], password, login_)
-    if update_login_f:
+    if update_login_f == True:
         response = RedirectResponse(url=f"/update_login/{login_.strip()}", status_code=303)
         security.unset_access_cookies(response)
         token = security.create_access_token(uid=login_.strip())
@@ -87,7 +87,7 @@ async def delete_profile_p(request: Request, login: str, data: TokenPayload=Depe
     form = await request.form()
     password = form.get("password")
     delete_profile_f = await delete_user(user[1], password)
-    if delete_profile_f:
+    if delete_profile_f == True:
         response = RedirectResponse(url="/login", status_code=303)
         security.unset_access_cookies(response)
         return response

@@ -53,7 +53,7 @@ async def add_task_p(request: Request, login: str, project_name: str, data: Toke
         datetime_start = form.get("datetime_start")
         datetime_end = form.get("datetime_end")
         add_task_f = await add_task(user[1], project_f[1], name, created_at, description, datetime_start, datetime_end)
-        if add_task_f:
+        if add_task_f == True:
             return RedirectResponse(url=f"/tasks/{user[1]}/{project_f[1]}", status_code=303)
         else:
             return RedirectResponse(url=f"/add_task/{user[1]}/{project_f[1]}", status_code=303)
@@ -121,7 +121,8 @@ async def update_task_g(request: Request, login: str, project_name: str, task_na
 
             return templates.TemplateResponse(name="update_task.html", request=request, context={"login": user[1],
             "project_name": project_f[1], "task_name": task_f[1], "name": task_f[1], "description": task_f[2] if task_f[2] != None else "",
-            "created_at": task_f[4], "datetime_start": datetime_start, "datetime_end": datetime_end, "csrf_token": csrf_token})
+            "created_at": task_f[4], "datetime_start": datetime_start if datetime_start != None else "",
+            "datetime_end": datetime_end if datetime_end != None else "", "csrf_token": csrf_token})
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
 
