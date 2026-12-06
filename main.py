@@ -6,4 +6,5 @@ app = FastAPI(title="projects_time", docs_url=None, redoc_url=None, openapi_url=
 app.include_router(routers)
 
 if __name__ == "__main__":
-  uvicorn.run("main:app", host="127.0.0.1", port=9000)
+  uvicorn.run("main:app", host="127.0.0.1", port=8000)
+

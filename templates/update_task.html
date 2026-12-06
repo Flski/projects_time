@@ -494,15 +494,22 @@ a:focus-visible {
     <div class="dropdown">
       <a href="/profile/{{login}}">Учётная запись</a>
       <a href="/projects/{{login}}">Проекты</a>
-      <a href="/add_project/{{login}}">Новый проект</a>
+      <a href="/add_project/{{login}}/0">Новый проект</a>
       <a href="/exit/{{login}}">Выход</a>
     </div>
   </div>
 </nav>
 <div class="content">
-  <form action="/update_task/{{login}}/{{project_name}}/{{task_name}}" method="POST">
+  <form action="/update_task/{{login}}/{{project_name}}/{{task_name}}/{{error}}" method="POST">
     <h1>Изменение задачи</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    {% if error != 0 %}
+    {% if error != 6 %}
+    <p><input type="text" class="name" value="Ошибка: {{error_all}}" disabled></p>
+    {% else %}
+    <p><input type="text" class="name" value="{{error_all}}" disabled></p>
+    {% endif %}
+    {% endif %}
     <p><input type="text" class="name" name="name" value="{{name}}" placeholder="Название (от 1 до 100 символов)" maxlength="100" required></p>
     <p><input type="text" class="created_at" name="created_at" value="{{created_at}}" placeholder="Дата ГГГГ-ММ-ДД ЧЧ:ММ (не обязательна)" maxlength="100"></p>
     <p><textarea class="description" name="description" placeholder="Описание (до 10000 символов, не обязательно)" maxlength="10000">{{description}}</textarea></p>

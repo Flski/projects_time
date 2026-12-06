@@ -57,11 +57,11 @@ async def add_task(login, project_name, name, created_at=None, description=None,
                         if datetime.datetime.fromisoformat(project[3]) <= datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
                             dct["created_at"] = created_at.strip()
                         else:
-                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                     else:
-                        return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                        return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                 except:
-                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
             else:
                 dct["created_at"] = str(datetime.datetime.now())[:16]
 
@@ -69,7 +69,7 @@ async def add_task(login, project_name, name, created_at=None, description=None,
                 if len(description) <= 10000:
                     dct["description"] = description
                 else:
-                    return {"error": "Описание не должно превышать 10000 символов"}
+                    return {"error": "Описание не должно превышать 10000 символов", "code": 4}
 
             if await DBTask.add_task(dct):
                 if not datetime_start and not datetime_end: return True
@@ -79,12 +79,10 @@ async def add_task(login, project_name, name, created_at=None, description=None,
                     task = await DBTask.get_task_by_name(name.strip(), project[0])
                     dct1["task_id"] = task[0]
                     if datetime_end and not datetime_start: return {"error": "Дата и время завершения не может быть введена без"
-                    "даты и времени начала"}
+                    "даты и времени начала", "code": 3}
 
                     if datetime_start and not datetime_end: dct2["status"] = "start"
                     if datetime_start and datetime_end: dct2["status"] = "stop"
-
-                    await DBTask.update_task_by_id(task[0], dct2)
 
                     if datetime_start:
                         try:
@@ -96,11 +94,11 @@ async def add_task(login, project_name, name, created_at=None, description=None,
                                 if datetime.datetime.fromisoformat(dct["created_at"]) <= datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.now():
                                     dct1["datetime_start"] = datetime_start.strip()
                                 else:
-                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                             else:
-                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                         except:
-                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
 
                     if datetime_end:
                         try:
@@ -115,16 +113,25 @@ async def add_task(login, project_name, name, created_at=None, description=None,
                                     dct1["duration"] = str(datetime.datetime.fromisoformat(datetime_end.strip()) - \
                                     datetime.datetime.fromisoformat(datetime_start.strip()))
                                 else:
-                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                             else:
-                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                         except:
-                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
+
+                    if dct1.get("datetime_start") and dct1.get("datetime_end"):
+                        await DBTask.update_task_by_id(task[0], dct2)
+                    if dct1.get("datetime_start") and not dct1.get("datetime_end"):
+                        await DBTask.update_task_by_id(task[0], dct2)
+                    if not dct1.get("datetime_start") and not dct1.get("datetime_end"):
+                        return {"error": "Дата и время завершения не может быть введена без даты и времени начала", "code": 3}
 
                     if await DBTimelog.add_time_log(dct1):
                         return True
 
-            else: return {"error": "Задача с таким названием уже есть для проекта"}
+            else: return {"error": "Задача с таким названием уже есть для проекта", "code": 1}
+        else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 5}
+
 
 async def update_task(login, project_name, first_name, name, created_at=None, description=None, datetime_start=None, datetime_end=None):
     user = await DBUser.get_user_by_login(login)
@@ -137,10 +144,12 @@ async def update_task(login, project_name, first_name, name, created_at=None, de
         if not task: return {"error": "Задачи не существует"}
         else:
             dct = {}
-            if name:
+            if name != task[1]:
                 if 1 <= len(name.strip()) <= 100:
                     dct["name"] = name.strip()
                     dct["project_id"] = project[0]
+                else:
+                    return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 5}
 
             if created_at:
                 if created_at.strip() != task[4]:
@@ -153,11 +162,11 @@ async def update_task(login, project_name, first_name, name, created_at=None, de
                             if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
                                 dct["created_at"] = created_at.strip()
                             else:
-                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                         else:
-                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                     except:
-                        return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                        return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
 
 
             if description:
@@ -165,7 +174,7 @@ async def update_task(login, project_name, first_name, name, created_at=None, de
                     if len(description) <= 10000:
                         dct["description"] = description
                     else:
-                        return {"error": "Описание не должно превышать 10000 символов"}
+                        return {"error": "Описание не должно превышать 10000 символов", "code": 4}
 
             if await DBTask.update_task_by_id(task[0],dct):
                 if not datetime_start and not datetime_end: return True
@@ -175,7 +184,7 @@ async def update_task(login, project_name, first_name, name, created_at=None, de
                     dct1["task_id"] = task[0]
 
                     if datetime_end and not datetime_start: return {"error": "Дата и время завершения не может быть введена без"
-                    "даты и времени начала"}
+                    "даты и времени начала", "code": 3}
 
                     time_logs = await DBTimelog.get_time_logs_by_task_id(task[0])
                     if time_logs:
@@ -183,8 +192,6 @@ async def update_task(login, project_name, first_name, name, created_at=None, de
 
                     if datetime_start and not datetime_end: dct2["status"] = "start"
                     if datetime_start and datetime_end: dct2["status"] = "stop"
-
-                    await DBTask.update_task_by_id(task[0], dct2)
 
                     if datetime_start:
                         try:
@@ -196,11 +203,11 @@ async def update_task(login, project_name, first_name, name, created_at=None, de
                                 if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.now():
                                     dct1["datetime_start"] = datetime_start.strip()
                                 else:
-                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                             else:
-                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                         except:
-                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
 
                     if datetime_end:
                         try:
@@ -215,12 +222,19 @@ async def update_task(login, project_name, first_name, name, created_at=None, de
                                     dct1["duration"] = str(datetime.datetime.fromisoformat(datetime_end.strip()) - \
                                     datetime.datetime.fromisoformat(datetime_start.strip()))
                                 else:
-                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                             else:
-                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                                return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
                         except:
-                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 2}
+
+                    if dct1.get("datetime_start") and dct1.get("datetime_end"):
+                        await DBTask.update_task_by_id(task[0], dct2)
+                    if dct1.get("datetime_start") and not dct1.get("datetime_end"):
+                        await DBTask.update_task_by_id(task[0], dct2)
+                    if not dct1.get("datetime_start") and not dct1.get("datetime_end"):
+                        return {"error": "Дата и время завершения не может быть введена без даты и времени начала", "code": 3}
                     if await DBTimelog.delete_time_logs_by_task_id(task[0]):
                         if await DBTimelog.add_time_log(dct1):
                             return True
-            else: return {"error": "Задача с таким названием уже есть для проекта"}
+            else: return {"error": "Задача с данным названием уже есть для проекта", "code": 1}

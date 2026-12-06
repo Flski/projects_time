@@ -27,23 +27,41 @@ async def tasks_g(request: Request, login: str, project_name: str, data: TokenPa
         "project_name": project_f[1], "tasks": tasks})
     else: raise HTTPException(status_code=404, detail="Not found")
 
-@router.get("/add_task/{login}/{project_name}", response_class=HTMLResponse)
-async def add_task_g(request: Request, login: str, project_name: str, data: TokenPayload=Depends(security.access_token_required)):
+@router.get("/add_task/{login}/{project_name}/{error}", response_class=HTMLResponse)
+async def add_task_g(request: Request, login: str, project_name: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
+    if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_name)
     if type(project_f) != dict:
         csrf_token = request.cookies.get("csrf_access_token")
+        error_all = None
+        if error > 0:
+            if error == 1:
+                error_all = "Задача с таким названием уже есть для проекта"
+            if error == 2:
+                error_all = "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
+            if error == 3:
+                error_all = "Дата и время завершения не может быть введена без даты и времени начала"
+            if error == 4:
+                error_all = "Описание не должно превышать 10000 символов"
+            if error == 5:
+                error_all = "Длина названия должна быть от 1 до 100 символов"
+            if error == 6:
+                error_all = "Задача создана"
         return templates.TemplateResponse(name="add_task.html", request=request, context={"login": user[1],
-        "project_name": project_f[1], "csrf_token": csrf_token})
+        "project_name": project_f[1], "csrf_token": csrf_token, "error": error, "error_all": error_all})
     else: raise HTTPException(status_code=404, detail="Not found")
 
-@router.post("/add_task/{login}/{project_name}", response_class=HTMLResponse)
-async def add_task_p(request: Request, login: str, project_name: str, data: TokenPayload=Depends(security.access_token_required)):
+@router.post("/add_task/{login}/{project_name}/{error}", response_class=HTMLResponse)
+async def add_task_p(request: Request, login: str, project_name: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
+    if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_name)
     if type(project_f) != dict:
         form = await request.form()
@@ -54,9 +72,13 @@ async def add_task_p(request: Request, login: str, project_name: str, data: Toke
         datetime_end = form.get("datetime_end")
         add_task_f = await add_task(user[1], project_f[1], name, created_at, description, datetime_start, datetime_end)
         if add_task_f == True:
-            return RedirectResponse(url=f"/tasks/{user[1]}/{project_f[1]}", status_code=303)
+            return RedirectResponse(url=f"/add_task/{user[1]}/{project_f[1]}/6", status_code=303)
         else:
-            return RedirectResponse(url=f"/add_task/{user[1]}/{project_f[1]}", status_code=303)
+            error_g = add_task_f.get("code")
+            if error_g:
+                return RedirectResponse(url=f"/add_task/{user[1]}/{project_f[1]}/{error_g}", status_code=303)
+            else:
+                return RedirectResponse(url=f"/add_task/{user[1]}/{project_f[1]}/0", status_code=303)
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.get("/task/{login}/{project_name}/{task_name}", response_class=HTMLResponse)
@@ -99,11 +121,13 @@ async def task_p(login: str, project_name: str, task_name: str, data: TokenPaylo
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
 
-@router.get("/update_task/{login}/{project_name}/{task_name}", response_class=HTMLResponse)
-async def update_task_g(request: Request, login: str, project_name: str, task_name: str, data: TokenPayload=Depends(security.access_token_required)):
+@router.get("/update_task/{login}/{project_name}/{task_name}/{error}", response_class=HTMLResponse)
+async def update_task_g(request: Request, login: str, project_name: str, task_name: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
+    if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_name)
     if type(project_f) != dict:
         task_f = await get_task(user[1], project_f[1], task_name)
@@ -119,18 +143,35 @@ async def update_task_g(request: Request, login: str, project_name: str, task_na
                 if task_f[3] == "stop":
                     datetime_end = time_logs[-1][2]
 
+            error_all = None
+            if error > 0:
+                if error == 1:
+                    error_all = "Задача с данным названием уже есть для проекта"
+                if error == 2:
+                    error_all = "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
+                if error == 3:
+                    error_all = "Дата и время завершения не может быть введена без даты и времени начала"
+                if error == 4:
+                    error_all = "Описание не должно превышать 10000 символов"
+                if error == 5:
+                    error_all = "Длина названия должна быть от 1 до 100 символов"
+                if error == 6:
+                    error_all = "Задача изменена"
+
             return templates.TemplateResponse(name="update_task.html", request=request, context={"login": user[1],
             "project_name": project_f[1], "task_name": task_f[1], "name": task_f[1], "description": task_f[2] if task_f[2] != None else "",
             "created_at": task_f[4], "datetime_start": datetime_start if datetime_start != None else "",
-            "datetime_end": datetime_end if datetime_end != None else "", "csrf_token": csrf_token})
+            "datetime_end": datetime_end if datetime_end != None else "", "csrf_token": csrf_token, "error": error, "error_all": error_all})
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
 
-@router.post("/update_task/{login}/{project_name}/{task_name}")
-async def update_task_p(request: Request, login: str, project_name: str, task_name: str, data: TokenPayload=Depends(security.access_token_required)):
+@router.post("/update_task/{login}/{project_name}/{task_name}/{error}")
+async def update_task_p(request: Request, login: str, project_name: str, task_name: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
+    if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_name)
     if type(project_f) != dict:
         task_f = await get_task(user[1], project_f[1], task_name)
@@ -143,8 +184,13 @@ async def update_task_p(request: Request, login: str, project_name: str, task_na
             datetime_end = form.get("datetime_end")
             update_task_f = await update_task(user[1], project_f[1], task_f[1], name, created_at, description, datetime_start, datetime_end)
             if update_task_f == True:
-                return RedirectResponse(url=f"/task/{user[1]}/{project_f[1]}/{name}", status_code=303)
-            else: return RedirectResponse(url=f"/update_task/{user[1]}/{project_f[1]}/{task_f[1]}", status_code=303)
+                return RedirectResponse(url=f"/update_task/{user[1]}/{project_f[1]}/{name}/6", status_code=303)
+            else:
+                error_g = update_task_f.get("code")
+                if error_g:
+                    return RedirectResponse(url=f"/update_task/{user[1]}/{project_f[1]}/{name.strip()}/{error_g}", status_code=303)
+                else:
+                    return RedirectResponse(url=f"/update_task/{user[1]}/{project_f[1]}/{task_f[1]}/0", status_code=303)
         else: raise HTTPException(status_code=404, detail="Not found")
     else:
         raise HTTPException(status_code=404, detail="Not found")

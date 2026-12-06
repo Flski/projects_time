@@ -67,8 +67,8 @@ class DBTask:
             if dct.get("name"):
                 async with session_factory() as session:
                     found_task = await session.execute(text("SELECT name FROM tasks WHERE name=:name AND project_id=:project_id"),\
-                    {"name": dct.get("name"), "project_id": dct.get("name")})
-                    if found_task:
+                    {"name": dct.get("name"), "project_id": dct.get("project_id")})
+                    if not found_task.first():
                         sql = text("UPDATE tasks SET name=:name WHERE id=:id")
                         await session.execute(sql, {"name": dct.get("name"), "id": id})
                         await session.commit()

@@ -53,18 +53,18 @@ async def add_project(login, name, created_at=None, description=None):
                 0 <= int(created_at.strip()[11:13]) <= 23 and 0<= int(created_at.strip()[14:]) <= 60:
                     if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
                         dct["created_at"] = created_at.strip()
-                    else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
-                else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
-            except: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                    else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 4}
+                else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 4}
+            except: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 4}
         else: dct["created_at"] = str(datetime.datetime.now())[:16]
         if description:
             if len(description) <= 10000:
                 dct["description"] = description
-            else: return {"error": "Описание не должно превышать 10000 символов"}
+            else: return {"error": "Описание не должно превышать 10000 символов", "code": 3}
         if await DBProject.add_project(dct):
             return True
-        else: return {"error": "Проект с таким названием уже существует"}
-    else: return {"error": "Название должно быть от 1 до 100 символов"}
+        else: return {"error": "Проект с данным названием уже существует", "code": 2}
+    else: return {"error": "Название должно быть от 1 до 100 символов", "code": 1}
 
 async def update_project(login, first_name, name=None, created_at=None, description=None):
     user = await DBUser.get_user_by_login(login)
@@ -77,7 +77,8 @@ async def update_project(login, first_name, name=None, created_at=None, descript
         if name.strip() != project[1]:
             if 1 <= len(name.strip()) <= 100:
                 dct["name"] = name.strip()
-            else: return {"error": "Длина названия должна быть от 1 до 100 символов"}
+            else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 4}
+    else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 4}
     if created_at:
         if created_at.strip() != project[3]:
             try:
@@ -88,14 +89,14 @@ async def update_project(login, first_name, name=None, created_at=None, descript
                 0 <= int(created_at.strip()[11:13]) <= 23 and 0<= int(created_at.strip()[14:]) <= 60:
                     if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
                         dct["created_at"] = created_at.strip()
-                    else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
-                else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
-            except: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"}
+                    else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
+                else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
+            except: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
     if description:
         if description != project[2]:
             if len(description) <= 10000:
                 dct["description"] = description
-            else: return {"error": "Описание не должно превышать 10000 символов"}
+            else: return {"error": "Описание не должно превышать 10000 символов", "code": 2}
     if await DBProject.update_project_by_id(project[0], dct):
         return True
-    else: return {"error": "Проект с таким названием уже существует"}
+    else: return {"error": "Проект с данным названием уже существует", "code": 1}

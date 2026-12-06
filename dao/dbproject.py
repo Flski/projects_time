@@ -26,7 +26,7 @@ class DBProject:
             try:
                 found_project = await session.execute(text("SELECT name FROM projects WHERE name=:name AND user_id=:user_id"),\
                 {"name": dct["name"], "user_id": dct["user_id"]})
-                if not found_project.all():
+                if not found_project.first():
                     if dct.get("description"):
                         sql = text(
                             """INSERT INTO projects(name, description, created_at, user_id)
