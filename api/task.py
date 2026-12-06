@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from authx import TokenPayload
+from math import ceil
 from security import security
 from dao.dbuser import DBUser
 from logic.project import get_project
@@ -15,16 +16,20 @@ router = APIRouter(tags=["task"])
 
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname("main.py"), "templates"))
 
-@router.get("/tasks/{login}/{project_name}", response_class=HTMLResponse)
-async def tasks_g(request: Request, login: str, project_name: str, data: TokenPayload=Depends(security.access_token_required)):
+@router.get("/tasks/{login}/{project_name}/{page}/{srt}", response_class=HTMLResponse)
+async def tasks_g(request: Request, login: str, project_name: str, page: int, srt: int, data: TokenPayload=Depends(security.access_token_required)):
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
+    if srt not in [1, 2]: raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_name)
     if type(project_f) != dict:
-        tasks = await get_tasks(user[1], project_f[1])
+        tasks = await get_tasks(user[1], project_f[1], srt)
+        pages = ceil(len(tasks)/10)
+        if pages == 0: pages = 1
+        if 0 < page > pages: raise HTTPException(status_code=404, detail="Not found")
         return templates.TemplateResponse(name="tasks.html", request=request, context={"login": user[1],
-        "project_name": project_f[1], "tasks": tasks})
+        "project_name": project_f[1], "tasks": tasks[(page-1)*10:page*10], "pages": pages, "page": page, "srt": srt})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.get("/add_task/{login}/{project_name}/{error}", response_class=HTMLResponse)
@@ -117,7 +122,7 @@ async def task_p(login: str, project_name: str, task_name: str, data: TokenPaylo
         task_f = await get_task(user[1], project_f[1], task_name)
         if type(task_f) != dict and task_f != None:
             await delete_task(user[1], project_f[1], task_f[1])
-            return RedirectResponse(url=f"/tasks/{user[1]}/{project_f[1]}", status_code=303)
+            return RedirectResponse(url=f"/tasks/{user[1]}/{project_f[1]}/1/1", status_code=303)
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
 

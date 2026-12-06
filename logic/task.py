@@ -4,13 +4,19 @@ from dao.dbuser import DBUser
 from dao.dbtimelog import DBTimelog
 import datetime
 
-async def get_tasks(login, project_name):
+async def get_tasks(login, project_name, srt=None):
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
     project = await DBProject.get_project_by_name(project_name.strip(), user[0])
     if not project: return {"error": "Проекта не существует"}
     else:
         tasks = await DBTask.get_tasks_by_project_id(project[0])
+        if tasks:
+            if srt != None:
+                if srt == 1:
+                    tasks = sorted(tasks, key=lambda x: datetime.datetime.fromisoformat(x[4]), reverse=False)
+                if srt == 2:
+                    tasks = sorted(tasks, key=lambda x: datetime.datetime.fromisoformat(x[4]), reverse=True)
         return tasks
 
 async def get_task(login, project_name, task_name):

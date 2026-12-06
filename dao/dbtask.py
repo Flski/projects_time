@@ -9,7 +9,7 @@ class DBTask:
             query = await session.execute(sql, {"project_id": project_id})
             result = query.all()
             if len(result)!=0: return result
-            else: return None
+            else: return []
 
     @classmethod
     async def get_task_by_name(cls, name, project_id):

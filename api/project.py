@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from authx import TokenPayload
 import os
+from math import ceil
 from security import security
 from logic.project import get_projects, add_project, get_project, delete_project, update_project
 from logic.task import get_tasks
@@ -12,12 +13,18 @@ router = APIRouter(tags=["project"])
 
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname("main.py"), "templates"))
 
-@router.get("/projects/{login}", response_class=HTMLResponse)
-async def projects_g(request: Request, login: str, data: TokenPayload=Depends(security.access_token_required)):
+@router.get("/projects/{login}/{page}/{srt}", response_class=HTMLResponse)
+async def projects_g(request: Request, login: str, page: int, srt: int, data: TokenPayload=Depends(security.access_token_required)):
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
-    projects = await get_projects(user[1])
+    if type(page) != int: raise HTTPException(status_code=404, detail="Not found")
+    if page <= 0: raise HTTPException(status_code=404, detail="Not found")
+    if srt not in [1, 2]: raise HTTPException(status_code=404, detail="Not found")
+    projects = await get_projects(user[1], srt)
+    pages = ceil(len(projects)/10)
+    if pages == 0: pages = 1
+    if page > pages: raise HTTPException(status_code=404, detail="Not found")
     projects1 = []
     if projects:
         for i in range(len(projects)):
@@ -26,8 +33,9 @@ async def projects_g(request: Request, login: str, data: TokenPayload=Depends(se
                 projects1.append([projects[i], True])
             else:
                 projects1.append([projects[i], False])
+        projects1 = projects1[(page-1)*10:page*10]
     return templates.TemplateResponse(name="projects.html", request=request, context={"login": user[1],
-    "projects": projects1})
+    "projects": projects1, "page": page, "pages": pages, "srt": srt})
 
 @router.get("/add_project/{login}/{error}", response_class=HTMLResponse)
 async def add_project_g(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
@@ -93,7 +101,7 @@ async def project_p(login: str, project_name: str, data: TokenPayload=Depends(se
     project_f = await get_project(user[1], project_name)
     if type(project_f) != dict:
         await delete_project(user[1], project_f[1])
-        return RedirectResponse(url=f"/projects/{user[1]}", status_code=303)
+        return RedirectResponse(url=f"/projects/{user[1]}/1/1", status_code=303)
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.get("/update_project/{login}/{project_name}/{error}", response_class=HTMLResponse)
