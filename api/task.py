@@ -3,7 +3,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from authx import TokenPayload
 from math import ceil
-from security import security
+from security.security import security
 from dao.dbuser import DBUser
 from logic.project import get_project
 from logic.task import get_tasks, add_task, get_task, delete_task, update_task
