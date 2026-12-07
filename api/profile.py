@@ -3,7 +3,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from authx import TokenPayload
 import os
-from security import security
+from security.security import security
 from logic.user import update_login, update_password, delete_user
 from dao.dbuser import DBUser
 
