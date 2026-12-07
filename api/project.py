@@ -4,7 +4,7 @@ from fastapi.templating import Jinja2Templates
 from authx import TokenPayload
 import os
 from math import ceil
-from security import security
+from security.security import security
 from logic.project import get_projects, add_project, get_project, delete_project, update_project
 from logic.task import get_tasks
 from dao.dbuser import DBUser
