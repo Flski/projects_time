@@ -521,7 +521,7 @@ form a.danger-link {
   <div class="menu">
     <div class="dropdown">
       <a href="/profile/{{login}}">Учётная запись</a>
-      <a href="/projects/{{login}}">Проекты</a>
+      <a href="/projects/{{login}}/1/1">Проекты</a>
       <a href="/projects/{{login}}/1/1">Новый проект</a>
       <a href="/exit/{{login}}">Выход</a>
     </div>
@@ -549,14 +549,14 @@ form a.danger-link {
   </form>
   <form action="/timer/{{login}}/{{project_name}}/{{task_name}}" method="POST">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-    {% if status == "passive" %}
+    {% if status == "Пассивный" %}
       <p><input type="submit" class="button" name="start" value="Старт"></p>
     {% endif %}
-    {% if status == "start" %}
+    {% if status == "Старт" %}
       <p><input type="submit" class="button" name="pause" value="Пауза">
       <input type="submit" class="button" name="stop" value="Завершение"></p>
     {% endif %}
-    {% if status == "pause" %}
+    {% if status == "Пауза" %}
       <p><input type="submit" class="button" name="start" value="Старт">
       <input type="submit" class="button" name="stop" value="Завершение"></p>
     {% endif %}

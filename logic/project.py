@@ -7,16 +7,18 @@ async def get_projects(login, srt):
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
     projects = await DBProject.get_projects_by_user_id(user[0])
-    if not projects: return None
+    if not projects: return []
     else:
         res = []
         for i in projects:
             tasks = await DBTask.get_tasks_by_project_id(i[0])
             if tasks:
-                if len([i for i in tasks if i[3] in ('start', 'pause')]) > 0:
+                if len([i for i in tasks if i[3] in ("start", "pause")]) > 0:
                    res.append([i, "Активный"])
-                if len([i for i in tasks if i[3] in ('passive', 'stop')]) == len(tasks):
+                if len([i for i in tasks if i[3] == "passive"]) == len(tasks):
                     res.append([i, "Пассивный"])
+                if len([i for i in tasks if i[3] == "stop"]) == len(tasks):
+                    res.append([i, "Завершенный"])
             else: res.append([i, "Пассивный"])
         if srt == 1:
             res = sorted(res, key=lambda x: datetime.datetime.fromisoformat(x[0][3]), reverse=False)

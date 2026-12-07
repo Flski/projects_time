@@ -106,8 +106,16 @@ async def task_g(request: Request, login: str, project_name: str, task_name: str
                 if task_f[3] == "stop":
                     datetime_end = time_logs[-1][2]
 
+            if task_f[3] == "passive":
+                status = "Пассивный"
+            if task_f[3] == "start":
+                status = "Старт"
+            if task_f[3] == "stop":
+                status = "Завершена"
+            if task_f[3] == "pause":
+                status = "Пауза"
             return templates.TemplateResponse(name="task.html", request=request, context={"login": user[1],
-            "project_name": project_f[1], "task_name": task_f[1], "name": task_f[1], "description": task_f[2] if task_f[2] != None else "", "status": task_f[3],
+            "project_name": project_f[1], "task_name": task_f[1], "name": task_f[1], "description": task_f[2] if task_f[2] != None else "", "status": status,
             "created_at": task_f[4], "duration": sum_time_logs, "datetime_start": datetime_start, "datetime_end": datetime_end, "csrf_token": csrf_token})
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
