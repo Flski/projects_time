@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 import os
-from security import security
+from security.security import security
 from logic.login import registration, login
 
 router = APIRouter(tags=["login"])
