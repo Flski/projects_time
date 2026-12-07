@@ -1,5 +1,5 @@
 from authx import AuthX, AuthXConfig
-from settings import settings
+from security.settings import settings
 from datetime import timedelta
 
 config = AuthXConfig(
