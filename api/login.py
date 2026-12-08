@@ -33,7 +33,7 @@ async def login_g(request: Request, error: int):
 
 @router.post("/login/{error}")
 async def login_p(request: Request, error: int):
-    if request.headers.get("sec-fetch-site") != "same-site": raise HTTPException(status_code=403, detail="No access")
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
     if not(0 <= error <= 3): raise HTTPException(status_code=404, detail="Not found")
     form = await request.form()
@@ -66,7 +66,7 @@ async def registration_g(request: Request, error: int):
         if error == 2:
             error_all = "Пароль должен содержать хотя бы одну букву и цифру одновременно"
         if error == 3:
-            error_all = "Логин занят"
+            error_all = "Логин используется другим пользователем"
         if error == 4:
             error_all = "Учётная запись создана"
     response = templates.TemplateResponse(name="registration.html", request=request, context={"error": error, "error_all": error_all})
@@ -75,7 +75,7 @@ async def registration_g(request: Request, error: int):
 
 @router.post("/registration/{error}")
 async def registration_p(request: Request, error: int):
-    if request.headers.get("sec-fetch-site") != "same-site": raise HTTPException(status_code=403, detail="No access")
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
     if not(0 <= error <= 4): raise HTTPException(status_code=404, detail="Not found")
     form = await request.form()

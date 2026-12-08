@@ -591,7 +591,13 @@ ul:last-child {
 </nav>
 <div class="content">
   {% if tasks %}
-  <h1>Задачи (Проект: {{project_name}} ; Страница {{page}}):</h1>
+  {% if srt == 1 %}
+  <h1>Задачи (Проект: {{project_name}} ; Страница {{page}}), Cортировка по возрастанию даты создания:</h1>
+  {% endif %}
+  {% if srt == 2%}
+  <h1>Задачи (Проект: {{project_name}} ; Страница {{page}}), Cортировка по убыванию даты создания:</h1>
+  {% endif %}
+  <p><a href="/add_task/{{login}}/{{project_name}}/0">Добавление задачи</a></p>
   <p><a href="/tasks/{{login}}/{{project_name}}/{{page}}/1">Сортировка по возрастанию</a></p>
   <p><a href="/tasks/{{login}}/{{project_name}}/{{page}}/2">Сортировка по убыванию</a></p>
   <ul>
@@ -615,11 +621,14 @@ ul:last-child {
   </ul>
   {% else %}
   <h1>Задачи (Проект: {{project_name}}; Страница {{page}}): Задачи отсутствуют</h1>
+  <p><a href="/add_task/{{login}}/{{project_name}}/0">Добавление задачи</a></p>
   {% endif %}
+  {% if pages > 1 %}
   {% for i in range(1, pages+1) %}
   <p>
     <a href="/tasks/{{login}}/{{project_name}}/{{i}}/{{srt}}">{{i}}</a>
   {% endfor %}
+  {% endif %}
   </p>
 </div>
 </body>

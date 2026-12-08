@@ -19,7 +19,8 @@ async def profile_g(request: Request, login: str, data: TokenPayload=Depends(sec
     return templates.TemplateResponse(name="profile.html", request=request, context={"login": user[1]})
 
 @router.get("/exit/{login}")
-async def exit_g(login: str, data: TokenPayload=Depends(security.access_token_required)):
+async def exit_g(request: Request, login: str, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
@@ -52,6 +53,7 @@ async def update_password_g(request: Request, login: str, error: int, data: Toke
 
 @router.post("/update_password/{login}/{error}")
 async def update_password_p(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
@@ -86,7 +88,7 @@ async def update_login_g(request: Request, login: str, error: int, data: TokenPa
         if error == 3:
             error_all = "Неверный пароль"
         if error == 4:
-            error_all = "Логин занят"
+            error_all = "Логин используется другим пользователем"
         if error == 5:
             error_all = "Логин изменён"
     csrf_token = request.cookies.get("csrf_access_token")
@@ -95,6 +97,7 @@ async def update_login_g(request: Request, login: str, error: int, data: TokenPa
 
 @router.post("/update_login/{login}/{error}", response_class=HTMLResponse)
 async def update_login_p(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
@@ -138,6 +141,7 @@ async def delete_profile_g(request: Request, login: str, error: int, data: Token
 
 @router.post("/delete_profile/{login}/{error}", response_class=HTMLResponse)
 async def delete_profile_p(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")

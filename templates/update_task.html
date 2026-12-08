@@ -452,6 +452,26 @@ a:focus-visible {
   border-color: var(--text-muted);
 }
 
+
+form a {
+  display: inline-block;
+  color: var(--primary-color);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  margin: 4px auto 0 auto;
+  transition: color 0.2s ease;
+}
+
+form a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+form a.danger-link {
+  color: var(--error-color);
+}
+
 @media (max-width: 600px) {
   body {
     padding: 16px 12px;
@@ -516,6 +536,7 @@ a:focus-visible {
     <p><input type="text" class="datetime_start" name="datetime_start" value="{{datetime_start}}" placeholder="Дата старта ГГГГ-ММ-ДД ЧЧ:ММ (не обязательна)" maxlength="100"></p>
     <p><input type="text" class="datetime_end" name="datetime_end" value="{{datetime_end}}" placeholder="Дата завершения ГГГГ-ММ-ДД ЧЧ:ММ (не обязательна)" maxlength="100"></p>
     <p><input type="submit" class="button" value="Изменение"></p>
+    <p><a href="/task/{{login}}/{{project_name}}/{{task_name}}">Возвращение к задаче</a></p>
   </form>
 </div>
 </body>

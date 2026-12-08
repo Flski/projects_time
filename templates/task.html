@@ -531,7 +531,8 @@ form a.danger-link {
   <form action="/delete_task/{{login}}/{{project_name}}/{{task_name}}" method="POST">
     <h1>Задача</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-    <p><input type="text" class="name" name="name" value="Название: {{name}}" disabled></p>
+    <p><input type="text" class="name" name="name" value="Название задачи: {{name}}" disabled></p>
+    <p><input type="text" class="name" name="project_name" value="Название проекта: {{project_name}}" disabled></p>
     <p><input type="text" class="created_at" name="created_at" value="Дата и время: {{created_at}}" disabled></p>
     <p><input type="text" class="status" name="status" value="Статус: {{status}}" disabled></p>
     <p><textarea class="description" name="description" disabled>Описание: {{description}}</textarea></p>
@@ -544,13 +545,13 @@ form a.danger-link {
     {% if duration %}
       <p><input type="text" class="duration" name="duration" value="Продолжительность: {{duration}}" disabled></p>
     {% endif %}
-    <p><input type="submit" class="button" value="Удаление"></p>
+    <p><input type="submit" class="button" name="delete" value="Удаление"></p>
     <p><a href="/update_task/{{login}}/{{project_name}}/{{task_name}}/0">Изменение задачи</p>
   </form>
   <form action="/timer/{{login}}/{{project_name}}/{{task_name}}" method="POST">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     {% if status == "Пассивный" %}
-      <p><input type="submit" class="button" name="start" value="Старт"></p>
+      <p><input type="submit" class="button" name="start" value="   Старт   "></p>
     {% endif %}
     {% if status == "Старт" %}
       <p><input type="submit" class="button" name="pause" value="Пауза">

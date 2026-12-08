@@ -62,6 +62,7 @@ async def add_project_g(request: Request, login: str, error: int, data: TokenPay
 
 @router.post("/add_project/{login}/{error}", response_class=HTMLResponse)
 async def add_project_p(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
@@ -94,14 +95,18 @@ async def project_g(request: Request, login: str, project_name: str, data: Token
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.post("/delete_project/{login}/{project_name}", response_class=HTMLResponse)
-async def project_p(login: str, project_name: str, data: TokenPayload=Depends(security.access_token_required)):
+async def project_p(request: Request, login: str, project_name: str, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
-    project_f = await get_project(user[1], project_name)
-    if type(project_f) != dict:
-        await delete_project(user[1], project_f[1])
-        return RedirectResponse(url=f"/projects/{user[1]}/1/1", status_code=303)
+    form = await request.form()
+    if form.get("delete"):
+        project_f = await get_project(user[1], project_name)
+        if type(project_f) != dict:
+            await delete_project(user[1], project_f[1])
+            return RedirectResponse(url=f"/projects/{user[1]}/1/1", status_code=303)
+        else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.get("/update_project/{login}/{project_name}/{error}", response_class=HTMLResponse)
@@ -133,6 +138,7 @@ async def update_project_g(request: Request, login: str, project_name: str, erro
 
 @router.post("/update_project/{login}/{project_name}/{error}", response_class=HTMLResponse)
 async def update_project_p(request: Request, login: str, project_name: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")

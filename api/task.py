@@ -62,6 +62,7 @@ async def add_task_g(request: Request, login: str, project_name: str, error: int
 
 @router.post("/add_task/{login}/{project_name}/{error}", response_class=HTMLResponse)
 async def add_task_p(request: Request, login: str, project_name: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
@@ -121,16 +122,20 @@ async def task_g(request: Request, login: str, project_name: str, task_name: str
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.post("/delete_task/{login}/{project_name}/{task_name}")
-async def task_p(login: str, project_name: str, task_name: str, data: TokenPayload=Depends(security.access_token_required)):
+async def task_p(request: Request, login: str, project_name: str, task_name: str, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
-    project_f = await get_project(user[1], project_name)
-    if type(project_f) != dict:
-        task_f = await get_task(user[1], project_f[1], task_name)
-        if type(task_f) != dict and task_f != None:
-            await delete_task(user[1], project_f[1], task_f[1])
-            return RedirectResponse(url=f"/tasks/{user[1]}/{project_f[1]}/1/1", status_code=303)
+    form = await request.form()
+    if form.get("delete"):
+        project_f = await get_project(user[1], project_name)
+        if type(project_f) != dict:
+            task_f = await get_task(user[1], project_f[1], task_name)
+            if type(task_f) != dict and task_f != None:
+                await delete_task(user[1], project_f[1], task_f[1])
+                return RedirectResponse(url=f"/tasks/{user[1]}/{project_f[1]}/1/1", status_code=303)
+            else: raise HTTPException(status_code=404, detail="Not found")
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
 
@@ -180,6 +185,7 @@ async def update_task_g(request: Request, login: str, project_name: str, task_na
 
 @router.post("/update_task/{login}/{project_name}/{task_name}/{error}")
 async def update_task_p(request: Request, login: str, project_name: str, task_name: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(login)
     if not user: raise HTTPException(status_code=403, detail="No access")
@@ -210,6 +216,7 @@ async def update_task_p(request: Request, login: str, project_name: str, task_na
 
 @router.post("/timer/{login}/{project_name}/{task_name}")
 async def timer_p(request: Request, login: str, project_name: str, task_name: str, data: TokenPayload=Depends(security.access_token_required)):
+    if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: return HTTPException(status_code=403, detail="No access")

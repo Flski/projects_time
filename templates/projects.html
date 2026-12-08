@@ -542,9 +542,15 @@ ul:last-child {
 </nav>
 <div class="content">
   {% if projects %}
-  <h1>Проекты (Страница {{page}}):</h1>
-  <p><a href="/projects/{{login}}/{{page}}/1">Сортировка по возрастанию</a></p>
-  <p><a href="/projects/{{login}}/{{page}}/2">Сортировка по убыванию</a></p>
+  {% if srt == 1 %}
+  <h1>Проекты (Страница {{page}}); Сортировка по возрастанию даты создания:</h1>
+  {% endif %}
+  {% if srt == 2 %}
+  <h1>Проекты (Страница {{page}}); Сортировка по убывнию даты создания:</h1>
+  {% endif %}
+  <p><a href="/add_project/{{login}}/0">Новый проект</a></p>
+  <p><a href="/projects/{{login}}/{{page}}/1">Сортировка по возрастанию даты создания</a></p>
+  <p><a href="/projects/{{login}}/{{page}}/2">Сортировка по убыванию даты создания</a></p>
   <ul>
     {% for i in projects %}
     <li>Название: {{i[0][0][1]}}, Дата создания: {{i[0][0][3]}}, Статус: {{i[0][1]}}<a href="/project/{{login}}/{{i[0][0][1]}}">Просмотр и изменение</a>
@@ -555,12 +561,15 @@ ul:last-child {
     {% endfor %}
   </ul>
   {% else %}
-  <h1>Проекты (Страница {{page}}): Задачи отсутствуют</h1>
+  <h1>Проекты (Страница {{page}}): Проекты отсутствуют</h1>
+  <a href="/add_project/{{login}}/0">Новый проект</a>
   {% endif %}
   <p>
+  {% if pages > 1 %}
   {% for i in range(1, pages+1) %}
     <a href="/projects/{{login}}/{{i}}/{{srt}}">{{i}}</a>
   {% endfor %}
+  {% endif %}
   </p>
 </div>
 </body>
