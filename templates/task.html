@@ -546,6 +546,7 @@ form a.danger-link {
       <p><input type="text" class="duration" name="duration" value="Продолжительность: {{duration}}" disabled></p>
     {% endif %}
     <p><input type="submit" class="button" name="delete" value="Удаление"></p>
+    <a href="/tasks/{{login}}/{{project_name}}/1/1">Возвращение к задачам</a>
     <p><a href="/update_task/{{login}}/{{project_name}}/{{task_name}}/0">Изменение задачи</p>
   </form>
   <form action="/timer/{{login}}/{{project_name}}/{{task_name}}" method="POST">
