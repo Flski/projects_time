@@ -294,6 +294,7 @@ body {
 .content a {
   color: var(--primary-color);
   font-weight: 500;
+  margin: 2px;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -549,12 +550,12 @@ ul:last-child {
   <h1>Проекты (Страница {{page}}); Сортировка по убывнию даты создания:</h1>
   {% endif %}
   <p><a href="/add_project/{{login}}/0">Новый проект</a></p>
-  <p><a href="/projects/{{login}}/{{page}}/1">Сортировка по возрастанию даты создания</a></p>
-  <p><a href="/projects/{{login}}/{{page}}/2">Сортировка по убыванию даты создания</a></p>
+  <p><a href="/projects/{{login}}/{{page}}/1">Сортировка по возрастанию даты создания</a>
+  <a href="/projects/{{login}}/{{page}}/2">Сортировка по убыванию даты создания</a></p>
   <ul>
     {% for i in projects %}
     <li>Название: {{i[0][0][1]}}, Дата создания: {{i[0][0][3]}}, Статус: {{i[0][1]}}<a href="/project/{{login}}/{{i[0][0][1]}}">Просмотр и изменение</a>
-    <a href="/add_task/{{login}}/{{i[0][0][1]}}/0">Добавление задачи</a>
+    <a href="/add_task/{{login}}/{{i[0][0][1]}}/0">Новая задача</a>
     {% if i[1] == True %}
     <a href="/tasks/{{login}}/{{i[0][0][1]}}/1/1">Задачи</a></li>
     {% endif %}
@@ -569,6 +570,7 @@ ul:last-child {
   {% for i in range(1, pages+1) %}
     <a href="/projects/{{login}}/{{i}}/{{srt}}">{{i}}</a>
   {% endfor %}
+  </p>
   {% endif %}
   </p>
 </div>

@@ -303,6 +303,7 @@ body {
 .content a {
   color: var(--primary-color);
   font-weight: 500;
+  margin: 2px;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -597,9 +598,10 @@ ul:last-child {
   {% if srt == 2%}
   <h1>Задачи (Проект: {{project_name}} ; Страница {{page}}), Cортировка по убыванию даты создания:</h1>
   {% endif %}
-  <p><a href="/add_task/{{login}}/{{project_name}}/0">Добавление задачи</a></p>
-  <p><a href="/tasks/{{login}}/{{project_name}}/{{page}}/1">Сортировка по возрастанию</a></p>
-  <p><a href="/tasks/{{login}}/{{project_name}}/{{page}}/2">Сортировка по убыванию</a></p>
+  <p><a href="/add_task/{{login}}/{{project_name}}/0">Новая задача</a></p>
+  <p><a href="/projects/{{login}}/1/1">Переход к проектам</a></p>
+  <p><a href="/tasks/{{login}}/{{project_name}}/{{page}}/1">Сортировка по возрастанию</a>
+  <a href="/tasks/{{login}}/{{project_name}}/{{page}}/2">Сортировка по убыванию</a></p>
   <ul>
     {% for i in tasks %}
     <li>Название: {{i[1]}}, Дата создания: {{i[4]}},
@@ -621,15 +623,16 @@ ul:last-child {
   </ul>
   {% else %}
   <h1>Задачи (Проект: {{project_name}}; Страница {{page}}): Задачи отсутствуют</h1>
-  <p><a href="/add_task/{{login}}/{{project_name}}/0">Добавление задачи</a></p>
+  <p><a href="/add_task/{{login}}/{{project_name}}/0">Новая задача</a></p>
+  <p><a href="/projects/{{login}}/1/1">Переход к проектам</a></p>
   {% endif %}
   {% if pages > 1 %}
-  {% for i in range(1, pages+1) %}
   <p>
-    <a href="/tasks/{{login}}/{{project_name}}/{{i}}/{{srt}}">{{i}}</a>
+  {% for i in range(1, pages+1) %}
+  <a href="/tasks/{{login}}/{{project_name}}/{{i}}/{{srt}}">{{i}}</a>
   {% endfor %}
-  {% endif %}
   </p>
+  {% endif %}
 </div>
 </body>
 </html>

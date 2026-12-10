@@ -436,6 +436,26 @@ a:focus-visible {
   border-color: var(--text-muted);
 }
 
+
+form a {
+  display: inline-block;
+  color: var(--primary-color);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  margin: 4px auto 0 auto;
+  transition: color 0.2s ease;
+}
+
+form a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+form a.danger-link {
+  color: var(--error-color);
+}
+
 @media (max-width: 600px) {
   body {
     padding: 16px 12px;
@@ -492,6 +512,7 @@ a:focus-visible {
     <p><input type="text" class="created_at" name="created_at" value="" placeholder="Дата ГГГГ-ММ-ДД ЧЧ:ММ (не обязательна)" maxlength="100"></p>
     <p><textarea class="description" name="description" placeholder="Описание (до 10000 символов, не обязательно)" maxlength="10000"></textarea></p>
     <p><input type="submit" class="button" value="Создание"></p>
+    <a href="/projects/{{login}}/1/1">Переход к проектам</a>
   </form>
 </div>
 </body>

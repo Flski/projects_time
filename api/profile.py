@@ -5,6 +5,8 @@ from authx import TokenPayload
 import os
 from security.security import security
 from logic.user import update_login, update_password, delete_user
+from logic.project import get_projects
+from logic.task import get_tasks
 from dao.dbuser import DBUser
 
 router = APIRouter(tags=["profile"])
@@ -16,7 +18,31 @@ async def profile_g(request: Request, login: str, data: TokenPayload=Depends(sec
     if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
-    return templates.TemplateResponse(name="profile.html", request=request, context={"login": user[1]})
+    all_projects = await get_projects(user[1], 1)
+    len_all_tasks = 0
+    len_stop_tasks = 0
+    len_active_tasks = 0
+    len_passive_tasks = 0
+    if len(all_projects) > 0:
+        len_all_tasks = sum([len(await get_tasks(login, i[0][1])) for i in all_projects])
+        for i in all_projects:
+            for i in await get_tasks(login, i[0][1]):
+                if i[3] in ["start", "pause"]:
+                    len_active_tasks += 1
+                if i[3] == "passive":
+                    len_passive_tasks += 1
+                if i[3] == "stop":
+                    len_stop_tasks += 1
+    return templates.TemplateResponse(name="profile.html", request=request, context={"login": user[1],
+    "len_all_projects": len(all_projects), "len_all_tasks": len_all_tasks,
+    "len_stop_projects": len([i for i in all_projects if i[1] == "Завершенный"]),
+    "len_active_projects": len([i for i in all_projects if i[1] == "Активный"]),
+    "len_passive_projects": len([i for i in all_projects if i[1] == "Пассивный"]),
+    "len_stop_tasks": len_stop_tasks,
+    "len_active_tasks": len_active_tasks,
+    "len_passive_tasks": len_passive_tasks
+    })
+
 
 @router.get("/exit/{login}")
 async def exit_g(request: Request, login: str, data: TokenPayload=Depends(security.access_token_required)):
