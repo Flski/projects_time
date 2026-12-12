@@ -1,10 +1,17 @@
 from fastapi import FastAPI
 import uvicorn
+from contextlib import asynccontextmanager
 from api.routers import routers
+from dao.database import create_tables
 
-app = FastAPI(title="projects_time", docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+  await create_tables()
+  yield
+
+app = FastAPI(title="projects_time", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(routers)
 
 if __name__ == "__main__":
-  uvicorn.run("main:app", host="127.0.0.1", port=8000)
+  uvicorn.run("main:app", host="0.0.0.0", port=8000)
 
