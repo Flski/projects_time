@@ -54,7 +54,7 @@ async def add_project_g(request: Request, login: str, error: int, data: TokenPay
         if error == 3:
             error_all = "Описание не должно превышать 10000 символов"
         if error == 4:
-            error_all = "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
+            error_all = "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
         if error == 5:
             error_all = "Проект создан"
     return templates.TemplateResponse(name="add_project.html", request=request, context={"login": user[1], "csrf_token": csrf_token,
@@ -125,7 +125,7 @@ async def update_project_g(request: Request, login: str, project_name: str, erro
             if error == 2:
                 error_all = "Описание не должно превышать 10000 символов"
             if error == 3:
-                error_all = "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
+                error_all = "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
             if error == 4:
                 error_all = "Длина названия должна быть от 1 до 100 символов"
             if error == 5:

@@ -8,7 +8,11 @@
 <style>
   form {
     max-width: 410px;
-    margin: 3em auto;
+    margin: 5em auto;
+  }
+  .error {
+    min-height: 80px;
+    resize: none;
   }
 </style>
 </head>
@@ -18,9 +22,9 @@
   <h1>Регистрация</h1>
   {% if error != 0 %}
   {% if error != 4 %}
-  <p><input type="text" class="login" value="Ошибка: {{error_all}}" disabled></p>
+  <p><textarea class="error" readonly>Ошибка: {{error_all}}</textarea></p>
   {% else %}
-  <p><input type="text" class="login" value="{{error_all}}" disabled></p>
+  <p><textarea class="error" readonly>{{error_all}}</textarea></p>
   {% endif %}
   {% endif %}
   <p><input type="text" class="login" name="login" value="" placeholder="Логин (от 4 до 100 символов)" maxlength="100" required></p>

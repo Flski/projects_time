@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width">
-<title>Задача</title>
 <link rel="stylesheet" href="/static/style/styles.css">
+<title>Задача</title>
 </head>
 <body>
 <main class="container">
@@ -13,7 +13,6 @@
     <li><strong>Учёт времени проектов и задач</strong></li>
   </ul>
   <ul>
-    <li><strong>Навигация</strong></li>
     <li>
       <details class="dropdown">
         <summary>
@@ -34,19 +33,19 @@
   <form action="/delete_task/{{login}}/{{project_name}}/{{task_name}}" method="POST">
     <h1>Задача</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-    <p><input type="text" class="name" name="name" value="Название задачи: {{name}}" disabled></p>
-    <p><input type="text" class="name" name="project_name" value="Название проекта: {{project_name}}" disabled></p>
-    <p><input type="text" class="created_at" name="created_at" value="Дата и время: {{created_at}}" disabled></p>
-    <p><input type="text" class="status" name="status" value="Статус: {{status}}" disabled></p>
-    <p><textarea class="description" name="description" disabled>Описание: {{description}}</textarea></p>
+    <p><input type="text" class="name" name="name" value="Название задачи: {{name}}" readonly></p>
+    <p><input type="text" class="name" name="project_name" value="Название проекта: {{project_name}}" readonly></p>
+    <p><input type="text" class="created_at" name="created_at" value="Дата и время: {{created_at}}" readonly></p>
+    <p><input type="text" class="status" name="status" value="Статус: {{status}}" readonly></p>
+    <p><textarea class="description" name="description" readonly>Описание: {{description}}</textarea></p>
     {% if datetime_start %}
-      <p><input type="text" class="datetime_start" name="datetime_start" value="Дата и время старта: {{datetime_start}}" disabled></p>
+      <p><input type="text" class="datetime_start" name="datetime_start" value="Дата и время старта: {{datetime_start}}" readonly></p>
     {% endif %}
     {% if datetime_end %}
-      <p><input type="text" class="datetime_end" name="datetime_end" value="Дата и время завершения: {{datetime_end}}" disabled></p>
+      <p><input type="text" class="datetime_end" name="datetime_end" value="Дата и время завершения: {{datetime_end}}" readonly></p>
     {% endif %}
     {% if duration %}
-      <p><input type="text" class="duration" name="duration" value="Продолжительность: {{duration}}" disabled></p>
+      <p><input type="text" class="duration" name="duration" value="Продолжительность: {{duration}}" readonly></p>
     {% endif %}
     <p><input type="submit" class="button" name="delete" value="Удаление"></p>
     <a href="/tasks/{{login}}/{{project_name}}/1/1">Переход к задачам проекта</a>

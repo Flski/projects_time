@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width">
 <title>Удаление профиля</title>
 <link rel="stylesheet" href="/static/style/styles.css">
+<style>
+    .error {
+    min-height: 80px;
+    resize: none;
+  }
+</style>
 </head>
 <body>
 <main class="container">
@@ -13,7 +19,6 @@
     <li><strong>Учёт времени проектов и задач</strong></li>
   </ul>
   <ul>
-    <li><strong>Навигация</strong></li>
     <li>
       <details class="dropdown">
         <summary>
@@ -35,7 +40,7 @@
     <h1>Удаление профиля</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     {% if error != 0 %}
-    <p><input type="text" class="login" value="Ошибка: {{error_all}}" disabled></p>
+    <p><textarea class="error" readonly>Ошибка: {{error_all}}</textarea></p>
     {% endif %}
     <p><input type="password" class="password" name="password" value="" placeholder="Текущий пароль" maxlength="10000" required></p>
     <p><input type="submit" class="button" value="Удаление"></p>

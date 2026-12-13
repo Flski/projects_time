@@ -65,9 +65,9 @@ async def update_password_g(request: Request, login: str, error: int, data: Toke
     error_all = None
     if error > 0:
         if error == 1:
-            error_all = "Длина пароля должна быть не менее 16 символов, пароли не должны совпадать"
+            error_all = "Длина пароля должна быть не менее 16 символов, не учитывая пробелы слева и справа, пароли не должны совпадать"
         if error == 2:
-            error_all = "Пароль должен содержать хотя бы одну букву и цифру одновременно"
+            error_all = "Пароль должен содержать хотя бы одну букву (русскую или английскую) и цифру одновременно"
         if error == 3:
             error_all = "Пароли совадают"
         if error == 4:
@@ -108,9 +108,9 @@ async def update_login_g(request: Request, login: str, error: int, data: TokenPa
     error_all = None
     if error > 0:
         if error == 1:
-            error_all = "Длина пароля должна быть не менее 16 символов, длина логина не менее 4 символов"
+            error_all = "Длина пароля должна быть не менее 16 символов, длина логина не менее 4 символов, не учитывая пробелы слева и справа"
         if error == 2:
-            error_all = "Пароль должен содержать хотя бы одну букву и цифру одновременно"
+            error_all = "Пароль должен содержать хотя бы одну букву (русскую или английскую) и цифру одновременно"
         if error == 3:
             error_all = "Неверный пароль"
         if error == 4:
@@ -157,9 +157,9 @@ async def delete_profile_g(request: Request, login: str, error: int, data: Token
     error_all = None
     if error > 0:
         if error == 1:
-            error_all = "Длина пароля должна быть не менее 16 символов"
+            error_all = "Длина пароля должна быть не менее 16 символов, не учитывая пробелы слева и справа"
         if error == 2:
-            error_all = "Пароль должен содержать хотя бы одну букву и цифру одновременно"
+            error_all = "Пароль должен содержать хотя бы одну букву (русскую или английскую) и цифру одновременно"
         if error == 3:
             error_all = "Неверный пароль"
     return templates.TemplateResponse(name="delete_profile.html", request=request, context={"login": user[1], "csrf_token": csrf_token,

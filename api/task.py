@@ -45,9 +45,9 @@ async def add_task_g(request: Request, login: str, project_name: str, error: int
         error_all = None
         if error > 0:
             if error == 1:
-                error_all = "Задача с таким названием уже есть для проекта"
+                error_all = "Задача с данныи названием уже есть для проекта"
             if error == 2:
-                error_all = "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
+                error_all = "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
             if error == 3:
                 error_all = "Дата и время завершения не может быть введена без даты и времени начала"
             if error == 4:
@@ -166,7 +166,7 @@ async def update_task_g(request: Request, login: str, project_name: str, task_na
                 if error == 1:
                     error_all = "Задача с данным названием уже есть для проекта"
                 if error == 2:
-                    error_all = "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
+                    error_all = "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ"
                 if error == 3:
                     error_all = "Дата и время завершения не может быть введена без даты и времени начала"
                 if error == 4:
