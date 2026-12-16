@@ -41,7 +41,7 @@ async def login_p(request: Request, error: int):
     password_ = form.get("password")
     login_f = await login(login_, password_)
     if login_f == True:
-        response = RedirectResponse(url=f"/profile/{login_.strip()}", status_code=303)
+        response = RedirectResponse(url="/profile", status_code=303)
         token = security.create_access_token(uid=login_.strip())
         security.unset_access_cookies(response)
         security.set_access_cookies(token, response)

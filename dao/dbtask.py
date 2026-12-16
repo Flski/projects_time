@@ -12,13 +12,13 @@ class DBTask:
             else: return []
 
     @classmethod
-    async def get_task_by_name(cls, name, project_id):
+    async def get_task_by_id(cls, task_id):
         async with session_factory() as session:
             sql = text("""
                 SELECT id, name, description, status, created_at, project_id
-                FROM tasks WHERE name=:name AND project_id=:project_id
+                FROM tasks WHERE id=:id
             """)
-            query = await session.execute(sql, {"name": name, "project_id": project_id})
+            query = await session.execute(sql, {"id": task_id})
             result = query.first()
             if result: return result
             else: return None

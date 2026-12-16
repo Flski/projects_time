@@ -19,10 +19,10 @@
           ☰
         </summary>
       <ul dir="rtl">
-      <li><a href="/profile/{{login}}">Учётная запись</a></li>
-      <li><a href="/projects/{{login}}/1/1">Проекты</a></li>
-      <li><a href="/add_project/{{login}}/0">Новый проект</a></li>
-      <li><a href="/exit/{{login}}">Выход</a></li>
+      <li><a href="/profile">Учётная запись</a></li>
+      <li><a href="/projects/1/1">Проекты</a></li>
+      <li><a href="/add_project/0">Новый проект</a></li>
+      <li><a href="/exit">Выход</a></li>
       </ul>
       </details>
     </li>
@@ -30,7 +30,7 @@
 </nav>
 <article>
 <div class="content">
-  <form action="/delete_task/{{login}}/{{project_name}}/{{task_name}}" method="POST">
+  <form action="/delete_task//{{project_name}}/{{task_name}}" method="POST">
     <h1>Задача</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     <p><input type="text" class="name" name="name" value="Название задачи: {{name}}" readonly></p>

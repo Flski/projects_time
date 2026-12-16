@@ -24,10 +24,10 @@
           ☰
         </summary>
       <ul dir="rtl">
-      <li><a href="/profile/{{login}}">Учётная запись</a></li>
-      <li><a href="/projects/{{login}}/1/1">Проекты</a></li>
-      <li><a href="/add_project/{{login}}/0">Новый проект</a></li>
-      <li><a href="/exit/{{login}}">Выход</a></li>
+      <li><a href="/profile">Учётная запись</a></li>
+      <li><a href="/projects/1/1">Проекты</a></li>
+      <li><a href="/add_project/0">Новый проект</a></li>
+      <li><a href="/exit">Выход</a></li>
       </ul>
       </details>
     </li>
@@ -36,8 +36,8 @@
 <article>
 <div class="content">
   <h1>Учётная запись: {{login}}</h1>
-  <p><a href="/update_password/{{login}}/0">Изменение пароля</a><a href="/update_login/{{login}}/0">Изменение логина</a></p>
-  <p><a href="/delete_profile/{{login}}/0">Удаление учётной записи</a></p>
+  <p><a href="/update_password/0">Изменение пароля</a><a href="/update_login/0">Изменение логина</a></p>
+  <p><a href="/delete_profile/0">Удаление учётной записи</a></p>
   <h3>Количество проектов: {{len_all_projects}} {% if len_all_projects > 0 %}; Количество завершенных проектов: {{len_stop_projects}}; Количество активных проектов: {{len_active_projects}}; Количество пассивных проектов: {{len_passive_projects}}; Завершённость проектов: {{(len_stop_projects / len_all_projects) * 100}}%</h3>
   <h3>Количество задач: {{len_all_tasks}} {% if len_all_tasks > 0 %} ; Количество завершённых задач: {{len_stop_tasks}}; Количество активных задач: {{len_active_tasks}}; Количество пассивных задач: {{len_passive_tasks}}; Завершённость задач: {{(len_stop_tasks/len_all_tasks)*100}}%</h3>
   {% endif %}

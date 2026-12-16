@@ -13,9 +13,8 @@ router = APIRouter(tags=["profile"])
 
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname("main.py"), "templates"))
 
-@router.get("/profile/{login}", response_class=HTMLResponse)
-async def profile_g(request: Request, login: str, data: TokenPayload=Depends(security.access_token_required)):
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
+@router.get("/profile", response_class=HTMLResponse)
+async def profile_g(request: Request, data: TokenPayload=Depends(security.access_token_required)):
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     all_projects = await get_projects(user[1], 1)
@@ -24,9 +23,9 @@ async def profile_g(request: Request, login: str, data: TokenPayload=Depends(sec
     len_active_tasks = 0
     len_passive_tasks = 0
     if len(all_projects) > 0:
-        len_all_tasks = sum([len(await get_tasks(login, i[0][1])) for i in all_projects])
+        len_all_tasks = sum([len(await get_tasks(user[1], i[0][1])) for i in all_projects])
         for i in all_projects:
-            for i in await get_tasks(login, i[0][1]):
+            for i in await get_tasks(user[1], i[0][1]):
                 if i[3] in ["start", "pause"]:
                     len_active_tasks += 1
                 if i[3] == "passive":
@@ -44,19 +43,17 @@ async def profile_g(request: Request, login: str, data: TokenPayload=Depends(sec
     })
 
 
-@router.get("/exit/{login}")
-async def exit_g(request: Request, login: str, data: TokenPayload=Depends(security.access_token_required)):
+@router.get("/exit")
+async def exit_g(request: Request, data: TokenPayload=Depends(security.access_token_required)):
     if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     response = RedirectResponse(url="/login/0", status_code=303)
     security.unset_access_cookies(response)
     return response
 
-@router.get("/update_password/{login}/{error}", response_class=HTMLResponse)
-async def update_password_g(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
+@router.get("/update_password/{error}", response_class=HTMLResponse)
+async def update_password_g(request: Request, error: int, data: TokenPayload=Depends(security.access_token_required)):
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
@@ -77,10 +74,9 @@ async def update_password_g(request: Request, login: str, error: int, data: Toke
     return templates.TemplateResponse(name="update_password.html", request=request, context={"login": user[1], "csrf_token": csrf_token,
     "error": error, "error_all": error_all})
 
-@router.post("/update_password/{login}/{error}")
-async def update_password_p(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+@router.post("/update_password/{error}")
+async def update_password_p(request: Request, error: int, data: TokenPayload=Depends(security.access_token_required)):
     if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
@@ -90,17 +86,16 @@ async def update_password_p(request: Request, login: str, error: int, data: Toke
     password1 = form.get("password1")
     update_password_f = await update_password(user[1], password, password1)
     if update_password_f == True:
-        return RedirectResponse(url=f"/update_password/{user[1]}/5", status_code=303)
+        return RedirectResponse(url="/update_password/5", status_code=303)
     else:
         error_g = update_password_f.get("code")
         if error_g:
-            return RedirectResponse(url=f"/update_password/{user[1]}/{error_g}", status_code=303)
+            return RedirectResponse(url="/update_password/{error_g}", status_code=303)
         else:
-            return RedirectResponse(url=f"/update_password/{user[1]}/0", status_code=303)
+            return RedirectResponse(url="/update_password/0", status_code=303)
 
-@router.get("/update_login/{login}/{error}", response_class=HTMLResponse)
-async def update_login_g(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
+@router.get("/update_login/{error}", response_class=HTMLResponse)
+async def update_login_g(request: Request, error: int, data: TokenPayload=Depends(security.access_token_required)):
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
@@ -121,10 +116,9 @@ async def update_login_g(request: Request, login: str, error: int, data: TokenPa
     return templates.TemplateResponse(name="update_login.html", request=request, context={"login": user[1], "csrf_token": csrf_token,
     "error": error, "error_all": error_all})
 
-@router.post("/update_login/{login}/{error}", response_class=HTMLResponse)
-async def update_login_p(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+@router.post("/update_login/{error}", response_class=HTMLResponse)
+async def update_login_p(request: Request, error: int, data: TokenPayload=Depends(security.access_token_required)):
     if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
@@ -134,7 +128,7 @@ async def update_login_p(request: Request, login: str, error: int, data: TokenPa
     login_ = form.get("login")
     update_login_f = await update_login(user[1], password, login_)
     if update_login_f == True:
-        response = RedirectResponse(url=f"/update_login/{login_.strip()}/5", status_code=303)
+        response = RedirectResponse(url="/update_login/5", status_code=303)
         security.unset_access_cookies(response)
         token = security.create_access_token(uid=login_.strip())
         security.set_access_cookies(token, response)
@@ -142,13 +136,12 @@ async def update_login_p(request: Request, login: str, error: int, data: TokenPa
     else:
         error_g = update_login_f.get("code")
         if error_g:
-            return RedirectResponse(url=f"/update_login/{user[1]}/{error_g}", status_code=303)
+            return RedirectResponse(url="/update_login/{error_g}", status_code=303)
         else:
-            return RedirectResponse(url=f"/update_login/{user[1]}/0", status_code=303)
+            return RedirectResponse(url="/update_login/0", status_code=303)
 
-@router.get("/delete_profile/{login}/{error}", response_class=HTMLResponse)
-async def delete_profile_g(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
+@router.get("/delete_profile/{error}", response_class=HTMLResponse)
+async def delete_profile_g(request: Request, error: int, data: TokenPayload=Depends(security.access_token_required)):
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
@@ -165,10 +158,9 @@ async def delete_profile_g(request: Request, login: str, error: int, data: Token
     return templates.TemplateResponse(name="delete_profile.html", request=request, context={"login": user[1], "csrf_token": csrf_token,
     "error": error, "error_all": error_all})
 
-@router.post("/delete_profile/{login}/{error}", response_class=HTMLResponse)
-async def delete_profile_p(request: Request, login: str, error: int, data: TokenPayload=Depends(security.access_token_required)):
+@router.post("/delete_profile/{error}", response_class=HTMLResponse)
+async def delete_profile_p(request: Request, error: int, data: TokenPayload=Depends(security.access_token_required)):
     if request.headers.get("sec-fetch-site") != "same-origin": raise HTTPException(status_code=403, detail="No access")
-    if login != data.sub: raise HTTPException(status_code=403, detail="No access")
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
@@ -183,6 +175,6 @@ async def delete_profile_p(request: Request, login: str, error: int, data: Token
     else:
         error_g = delete_profile_f.get("code")
         if error_g:
-            return RedirectResponse(url=f"/delete_profile/{user[1]}/{error_g}", status_code=303)
+            return RedirectResponse(url=f"/delete_profile/{error_g}", status_code=303)
         else:
-            return RedirectResponse(url=f"/delete_profile/{user[1]}/0", status_code=303)
+            return RedirectResponse(url=f"/delete_profile/0", status_code=303)

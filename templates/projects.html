@@ -24,10 +24,10 @@
           ☰
         </summary>
       <ul dir="rtl">
-      <li><a href="/profile/{{login}}">Учётная запись</a></li>
-      <li><a href="/projects/{{login}}/1/1">Проекты</a></li>
-      <li><a href="/add_project/{{login}}/0">Новый проект</a></li>
-      <li><a href="/exit/{{login}}">Выход</a></li>
+      <li><a href="/profile">Учётная запись</a></li>
+      <li><a href="/projects/1/1">Проекты</a></li>
+      <li><a href="/add_project/0">Новый проект</a></li>
+      <li><a href="/exit">Выход</a></li>
       </ul>
       </details>
     </li>
@@ -42,26 +42,26 @@
   {% if srt == 2 %}
   <h1>Проекты (Страница {{page}}); Сортировка по убыванию даты создания:</h1>
   {% endif %}
-  <p><a href="/add_project/{{login}}/0">Новый проект</a></p>
-  <p><a href="/projects/{{login}}/{{page}}/1">Сортировка по возрастанию даты создания</a>
-  <a href="/projects/{{login}}/{{page}}/2">Сортировка по убыванию даты создания</a></p>
+  <p><a href="/add_project/0">Новый проект</a></p>
+  <p><a href="/projects/{{page}}/1">Сортировка по возрастанию даты создания</a>
+  <a href="/projects/{{page}}/2">Сортировка по убыванию даты создания</a></p>
   <ul>
     {% for i in projects %}
-    <li>Название: {{i[0][0][1]}}, Дата создания: {{i[0][0][3]}}, Статус: {{i[0][1]}}<a href="/project/{{login}}/{{i[0][0][1]}}">Просмотр и изменение</a>
-    <a href="/add_task/{{login}}/{{i[0][0][1]}}/0">Новая задача</a>
+    <li>Название: {{i[0][0][1]}}, Дата создания: {{i[0][0][3]}}, Статус: {{i[0][1]}}<a href="/project/{{i[0][0][0]}}">Просмотр и изменение</a>
+    <a href="/add_task/{{i[0][0][0]}}/0">Новая задача</a>
     {% if i[1] == True %}
-    <a href="/tasks/{{login}}/{{i[0][0][1]}}/1/1">Задачи</a></li>
+    <a href="/tasks/{{i[0][0][0]}}/1/1">Задачи</a></li>
     {% endif %}
     {% endfor %}
   </ul>
   {% else %}
   <h1>Проекты (Страница {{page}}): Проекты отсутствуют</h1>
-  <a href="/add_project/{{login}}/0">Новый проект</a>
+  <a href="/add_project/0">Новый проект</a>
   {% endif %}
   <p>
   {% if pages > 1 %}
   {% for i in range(1, pages+1) %}
-    <a href="/projects/{{login}}/{{i}}/{{srt}}">{{i}}</a>
+    <a href="/projects/{{i}}/{{srt}}">{{i}}</a>
   {% endfor %}
   </p>
   {% endif %}

@@ -4,11 +4,12 @@ from dao.dbuser import DBUser
 from dao.dbtimelog import DBTimelog
 import datetime
 
-async def get_tasks(login, project_name, srt=None):
+async def get_tasks(login, project_id, srt=None):
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
-    project = await DBProject.get_project_by_name(project_name.strip(), user[0])
-    if not project: return {"error": "Проекта не существует"}
+    project = await DBProject.get_project_by_id(project_id)
+    if project == None: return {"error": "Проекта не существует"}
+    if project[-1] != user[0]: return {"error": "Проекта не существует"}
     else:
         tasks = await DBTask.get_tasks_by_project_id(project[0])
         if tasks:
@@ -19,35 +20,34 @@ async def get_tasks(login, project_name, srt=None):
                     tasks = sorted(tasks, key=lambda x: datetime.datetime.fromisoformat(x[4]), reverse=True)
         return tasks
 
-async def get_task(login, project_name, task_name):
+async def get_task(login, project_id, task_id):
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
-    project = await DBProject.get_project_by_name(project_name.strip(), user[0])
-    if not project: return {"error": "Проекта не существует"}
-    else:
-        task = await DBTask.get_task_by_name(task_name.strip(), project[0])
-        return task
+    project = await DBProject.get_project_by_id(project_id)
+    if project == None: return {"error": "Проекта не существует"}
+    if project[-1] != user[0]: return {"error": "Проекта не существует"}
+    task = await DBTask.get_task_by_id(task_id)
+    return task
 
-async def delete_task(login, project_name, task_name):
+async def delete_task(login, project_id, task_id):
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
-    project = await DBProject.get_project_by_name(project_name.strip(), user[0])
-    if not project:
-        return {"error": "Проекта не существует"}
-    else:
-        task = await DBTask.get_task_by_name(task_name.strip(), project[0])
-        if task:
-            if await DBTask.delete_task_by_id(task[0]):
-                return True
-        else: return {"error": "Задачи не существует"}
+    project = await DBProject.get_project_by_id(project_id)
+    if project == None: return {"error": "Проекта не существует"}
+    if project[-1] != user[0]: return {"error": "Проекта не существует"}
+    task = await DBTask.get_task_by_id(task_id)
+    if task == None: return {"error": "Задачи не существует"}
+    if task[-1] != project[0]: return {"error": "Задачи не существует"}
+    if await DBTask.delete_task_by_id(task[0]):
+        return True
 
-async def add_task(login, project_name, name, created_at=None, description=None, datetime_start=None, datetime_end=None):
-    user = await DBUser.get_user_by_login(login)
-    if not user: return {"error": "Пользователя не существует"}
-    project = await DBProject.get_project_by_name(project_name.strip(), user[0])
-    if not project:
-        return {"error": "Проекта не существует"}
-    else:
+async def add_task(login, project_id, name, created_at=None, description=None, datetime_start=None, datetime_end=None):
+        user = await DBUser.get_user_by_login(login)
+        if not user: return {"error": "Пользователя не существует"}
+        project = await DBProject.get_project_by_id(project_id)
+        if project == None: return {"error": "Проекта не существует"}
+        if project[-1] != user[0]: return {"error": "Проекта не существует"}
+
         if 1 <= len(name.strip()) <= 100:
             dct = {}
             dct["name"] = name.strip()
@@ -139,16 +139,17 @@ async def add_task(login, project_name, name, created_at=None, description=None,
         else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 5}
 
 
-async def update_task(login, project_name, first_name, name, created_at=None, description=None, datetime_start=None, datetime_end=None):
-    user = await DBUser.get_user_by_login(login)
-    if not user: return {"error": "Пользователя не существует"}
-    project = await DBProject.get_project_by_name(project_name.strip(), user[0])
-    if not project:
-        return {"error": "Проекта не существует"}
-    else:
-        task = await DBTask.get_task_by_name(first_name.strip(), project[0])
-        if not task: return {"error": "Задачи не существует"}
-        else:
+async def update_task(login, project_id, task_id, name, created_at=None, description=None, datetime_start=None, datetime_end=None):
+            user = await DBUser.get_user_by_login(login)
+            if not user: return {"error": "Пользователя не существует"}
+            project = await DBProject.get_project_by_id(project_id)
+            if project == None: return {"error": "Проекта не существует"}
+            if project[-1] != user[0]: return {"error": "Проекта не существует"}
+
+            task = await DBTask.get_task_by_id(task_id)
+            if task == None: return {"error": "Задачи не существует"}
+            if task[-1] != project[0]: return {"error": "Задачи не существует"}
+
             dct = {}
             if name != task[1]:
                 if 1 <= len(name.strip()) <= 100:
