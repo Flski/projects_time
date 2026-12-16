@@ -66,7 +66,7 @@ async def registration_g(request: Request, error: int):
         if error == 2:
             error_all = "Пароль должен содержать хотя бы одну букву (русскую или английскую) и цифру одновременно"
         if error == 3:
-            error_all = "Логин используется другим пользователем"
+            error_all = "Данный логин занят"
         if error == 4:
             error_all = "Учётная запись создана"
     response = templates.TemplateResponse(name="registration.html", request=request, context={"error": error, "error_all": error_all})

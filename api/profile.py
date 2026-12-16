@@ -23,9 +23,9 @@ async def profile_g(request: Request, data: TokenPayload=Depends(security.access
     len_active_tasks = 0
     len_passive_tasks = 0
     if len(all_projects) > 0:
-        len_all_tasks = sum([len(await get_tasks(user[1], i[0][1])) for i in all_projects])
+        len_all_tasks = sum([len(await get_tasks(user[1], i[0][0])) for i in all_projects])
         for i in all_projects:
-            for i in await get_tasks(user[1], i[0][1]):
+            for i in await get_tasks(user[1], i[0][0]):
                 if i[3] in ["start", "pause"]:
                     len_active_tasks += 1
                 if i[3] == "passive":
@@ -109,7 +109,7 @@ async def update_login_g(request: Request, error: int, data: TokenPayload=Depend
         if error == 3:
             error_all = "Неверный пароль"
         if error == 4:
-            error_all = "Логин используется другим пользователем"
+            error_all = "Данный логин занят"
         if error == 5:
             error_all = "Логин изменён"
     csrf_token = request.cookies.get("csrf_access_token")
@@ -136,7 +136,7 @@ async def update_login_p(request: Request, error: int, data: TokenPayload=Depend
     else:
         error_g = update_login_f.get("code")
         if error_g:
-            return RedirectResponse(url="/update_login/{error_g}", status_code=303)
+            return RedirectResponse(url=f"/update_login/{error_g}", status_code=303)
         else:
             return RedirectResponse(url="/update_login/0", status_code=303)
 

@@ -16,12 +16,26 @@ class DBTask:
         async with session_factory() as session:
             sql = text("""
                 SELECT id, name, description, status, created_at, project_id
-                FROM tasks WHERE id=:id
+                FROM tasks WHERE id=:task_id
             """)
-            query = await session.execute(sql, {"id": task_id})
+            query = await session.execute(sql, {"task_id": task_id})
             result = query.first()
             if result: return result
             else: return None
+
+    @classmethod
+    async def get_task_by_name(cls, name, project_id):
+        async with session_factory() as session:
+            sql = text("""
+                SELECT id, name, description, status, created_at, project_id
+                FROM tasks WHERE name=:name AND project_id=:project_id
+            """)
+            query = await session.execute(sql, {"name": name, "project_id": project_id})
+            result = query.first()
+            if result: return result
+            else: return None
+
+
 
     @classmethod
     async def delete_task_by_id(cls, id):

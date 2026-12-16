@@ -14,8 +14,8 @@ class DBProject:
     @classmethod
     async def get_project_by_id(cls, project_id):
         async with session_factory() as session:
-            sql = text("SELECT id, name, description, created_at, user_id FROM projects WHERE id=:id")
-            query = await session.execute(sql, {"id": project_id})
+            sql = text("SELECT id, name, description, created_at, user_id FROM projects WHERE id=:project_id")
+            query = await session.execute(sql, {"project_id": project_id})
             result = query.first()
             if result:
                 return result

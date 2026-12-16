@@ -22,12 +22,12 @@ async def tasks_g(request: Request, project_id: int, page: int, srt: int, data: 
     if srt not in [1, 2]: raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
-        tasks = await get_tasks(user[1], project_f[1], srt)
+        tasks = await get_tasks(user[1], project_f[0], srt)
         pages = ceil(len(tasks)/10)
         if pages == 0: pages = 1
         if 0 < page > pages: raise HTTPException(status_code=404, detail="Not found")
         return templates.TemplateResponse(name="tasks.html", request=request, context={"login": user[1],
-        "project_name": project_f[1], "tasks": tasks[(page-1)*10:page*10], "pages": pages, "page": page, "srt": srt})
+        "project_id": project_f[0], "tasks": tasks[(page-1)*10:page*10], "pages": pages, "page": page, "srt": srt})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.get("/add_task/{project_id}/{error}", response_class=HTMLResponse)
@@ -54,7 +54,7 @@ async def add_task_g(request: Request, project_id: int, error: int, data: TokenP
             if error == 6:
                 error_all = "Задача создана"
         return templates.TemplateResponse(name="add_task.html", request=request, context={"login": user[1],
-        "project_name": project_f[1], "project_id": project_f[0], "csrf_token": csrf_token, "error": error, "error_all": error_all})
+        "project_id": project_f[0], "csrf_token": csrf_token, "error": error, "error_all": error_all})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.post("/add_task/{project_id}/{error}", response_class=HTMLResponse)
@@ -71,7 +71,7 @@ async def add_task_p(request: Request, project_id: int, error: int, data: TokenP
         description = form.get("description")
         datetime_start = form.get("datetime_start")
         datetime_end = form.get("datetime_end")
-        add_task_f = await add_task(user[1], project_f[1], name, created_at, description, datetime_start, datetime_end)
+        add_task_f = await add_task(user[1], project_id, name, created_at, description, datetime_start, datetime_end)
         if add_task_f == True:
             return RedirectResponse(url=f"/add_task/{project_f[0]}/6", status_code=303)
         else:
@@ -88,7 +88,7 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
     if not user: raise HTTPException(status_code=403, detail="No access")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
-        task_f = await get_task(user[1], project_f[1], task_id)
+        task_f = await get_task(user[1], project_f[0], task_id)
         if type(task_f) != dict and task_f != None:
             csrf_token = request.cookies.get("csrf_access_token")
             time_logs = await DBTimelog.get_time_logs_by_task_id(task_f[0])
@@ -110,7 +110,7 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
             if task_f[3] == "pause":
                 status = "Пауза"
             return templates.TemplateResponse(name="task.html", request=request, context={"login": user[1],
-            "project_name": project_f[1], "project_id": project_f[0], "task_id": task_f[0], "task_name": task_f[1], "name": task_f[1],
+            "project_id": project_f[0], "task_id": task_f[0], "name": task_f[1],
             "description": task_f[2] if task_f[2] != None else "", "status": status,
             "created_at": task_f[4], "duration": sum_time_logs, "datetime_start": datetime_start, "datetime_end": datetime_end, "csrf_token": csrf_token})
         else: raise HTTPException(status_code=404, detail="Not found")
@@ -125,9 +125,9 @@ async def task_p(request: Request, project_id: int, task_id: int, data: TokenPay
     if form.get("delete"):
         project_f = await get_project(user[1], project_id)
         if type(project_f) != dict:
-            task_f = await get_task(user[1], project_f[1], task_id)
+            task_f = await get_task(user[1], project_f[0], task_id)
             if type(task_f) != dict and task_f != None:
-                await delete_task(user[1], project_f[1], task_f[1])
+                await delete_task(user[1], project_f[0], task_f[0])
                 return RedirectResponse(url=f"/tasks/{project_f[0]}/1/1", status_code=303)
             else: raise HTTPException(status_code=404, detail="Not found")
         else: raise HTTPException(status_code=404, detail="Not found")
@@ -141,7 +141,7 @@ async def update_task_g(request: Request, project_id: int, task_id: int, error: 
     if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
-        task_f = await get_task(user[1], project_f[1], task_id)
+        task_f = await get_task(user[1], project_f[0], task_id)
         if type(task_f) != dict and task_f != None:
             csrf_token = request.cookies.get("csrf_access_token")
 
@@ -170,7 +170,7 @@ async def update_task_g(request: Request, project_id: int, task_id: int, error: 
                     error_all = "Задача изменена"
 
             return templates.TemplateResponse(name="update_task.html", request=request, context={"login": user[1],
-            "project_name": project_f[1], "project_id": project_f[0],"task_name": task_f[1], "task_id": task_f[0],
+            "project_id": project_f[0], "task_id": task_f[0],
             "name": task_f[1], "description": task_f[2] if task_f[2] != None else "",
             "created_at": task_f[4], "datetime_start": datetime_start if datetime_start != None else "",
             "datetime_end": datetime_end if datetime_end != None else "", "csrf_token": csrf_token, "error": error, "error_all": error_all})
@@ -186,7 +186,7 @@ async def update_task_p(request: Request, project_id: int, task_id: int, error: 
     if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
-        task_f = await get_task(user[1], project_f[1], task_id)
+        task_f = await get_task(user[1], project_f[0], task_id)
         if type(task_f) != dict and task_f != None:
             form = await request.form()
             name = form.get("name")
@@ -194,7 +194,7 @@ async def update_task_p(request: Request, project_id: int, task_id: int, error: 
             description = form.get("description")
             datetime_start = form.get("datetime_start")
             datetime_end = form.get("datetime_end")
-            update_task_f = await update_task(user[1], project_f[1], task_f[1], name, created_at, description, datetime_start, datetime_end)
+            update_task_f = await update_task(user[1], project_f[0], task_f[0], name, created_at, description, datetime_start, datetime_end)
             if update_task_f == True:
                 return RedirectResponse(url=f"/update_task/{project_f[0]}/{task_f[0]}/6", status_code=303)
             else:
@@ -214,18 +214,18 @@ async def timer_p(request: Request, project_id: int, task_id: int, data: TokenPa
     if not user: return HTTPException(status_code=403, detail="No access")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
-        task_f = await get_task(user[1], project_f[1], task_id)
+        task_f = await get_task(user[1], project_f[0], task_id)
         if type(task_f) != dict and task_f != None:
             form = await request.form()
             start_f = form.get("start")
             pause_f = form.get("pause")
             stop_f = form.get("stop")
             if start_f:
-                await start(user[1], project_f[1], task_f[1])
+                await start(user[1], project_f[0], task_f[0])
             if pause_f:
-                await pause(user[1], project_f[1], task_f[1])
+                await pause(user[1], project_f[0], task_f[0])
             if stop_f:
-                await stop(user[1], project_f[1], task_f[1])
+                await stop(user[1], project_f[0], task_f[0])
             return RedirectResponse(url=f"/task/{project_f[0]}/{task_f[0]}", status_code=303)
         else: raise HTTPException(status_code=404, detail="Not found")
     else:

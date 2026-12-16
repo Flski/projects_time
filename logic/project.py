@@ -95,7 +95,6 @@ async def update_project(login, project_id, name=None, created_at=None, descript
                     if 1 <= len(name.strip()) <= 100:
                         dct["name"] = name.strip()
                     else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 4}
-                else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 4}
             if created_at:
                 if created_at.strip() != project[3]:
                     try:

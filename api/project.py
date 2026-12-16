@@ -27,7 +27,7 @@ async def projects_g(request: Request, page: int, srt: int, data: TokenPayload=D
     projects1 = []
     if projects:
         for i in range(len(projects)):
-            tasks = await get_tasks(user[1], projects[i][0][1])
+            tasks = await get_tasks(user[1], projects[i][0][0])
             if tasks:
                 projects1.append([projects[i], True])
             else:
@@ -86,9 +86,12 @@ async def project_g(request: Request, project_id: int, data: TokenPayload=Depend
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
         csrf_token = request.cookies.get("csrf_access_token")
+        tasks_f = await get_tasks(user[1], project_f[0])
+        if tasks_f != None and type(tasks_f) != dict and tasks_f != []: tasks = True
+        else: tasks = False
         return templates.TemplateResponse(name="project.html", request=request, context={"login": user[1], "name": project_f[1],
-        "description": project_f[2] if project_f[2] != None else "", "created_at": project_f[3], "project_name": project_f[1],
-        "csrf_token": csrf_token, "project_id": project_f[0]})
+        "description": project_f[2] if project_f[2] != None else "", "created_at": project_f[3],
+        "csrf_token": csrf_token, "project_id": project_f[0], "tasks": tasks})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.post("/delete_project/{project_id}", response_class=HTMLResponse)
@@ -100,7 +103,7 @@ async def project_p(request: Request, project_id: int, data: TokenPayload=Depend
     if form.get("delete"):
         project_f = await get_project(user[1], project_id)
         if type(project_f) != dict:
-            await delete_project(user[1], project_f[1])
+            await delete_project(user[1], project_f[0])
             return RedirectResponse(url="/projects/1/1", status_code=303)
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
@@ -127,7 +130,7 @@ async def update_project_g(request: Request, project_id: int, error: int, data: 
                 error_all = "Проект изменён"
         csrf_token = request.cookies.get("csrf_access_token")
         return templates.TemplateResponse(name="update_project.html", request=request, context={"login": user[1], "name": project_f[1],
-        "description": project_f[2] if project_f[2] != None else "", "created_at": project_f[3], "project_name": project_f[1], "csrf_token": csrf_token,
+        "description": project_f[2] if project_f[2] != None else "", "created_at": project_f[3], "csrf_token": csrf_token,
         "error": error, "error_all": error_all, "project_id": project_f[0]})
     else: raise HTTPException(status_code=404, detail="Not found")
 
@@ -144,9 +147,9 @@ async def update_project_p(request: Request, project_id: int, error: int, data: 
     created_at = form.get("created_at")
     description = form.get("description")
     if type(project_f) != dict:
-        update_project_f = await update_project(user[1], project_f[1], name, created_at, description)
+        update_project_f = await update_project(user[1], project_f[0], name, created_at, description)
         if update_project_f == True:
-            return RedirectResponse(url=f"/update_project/{user[1]}/{name.strip()}/5", status_code=303)
+            return RedirectResponse(url=f"/update_project/{project_f[0]}/5", status_code=303)
         else:
             error_g = update_project_f.get("code")
             if error_g:

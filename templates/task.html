@@ -30,7 +30,7 @@
 </nav>
 <article>
 <div class="content">
-  <form action="/delete_task//{{project_name}}/{{task_name}}" method="POST">
+  <form action="/delete_task/{{project_id}}/{{task_id}}" method="POST">
     <h1>Задача</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     <p><input type="text" class="name" name="name" value="Название задачи: {{name}}" readonly></p>
@@ -48,10 +48,10 @@
       <p><input type="text" class="duration" name="duration" value="Продолжительность: {{duration}}" readonly></p>
     {% endif %}
     <p><input type="submit" class="button" name="delete" value="Удаление"></p>
-    <a href="/tasks/{{login}}/{{project_name}}/1/1">Переход к задачам проекта</a>
-    <p><a href="/update_task/{{login}}/{{project_name}}/{{task_name}}/0">Изменение задачи</p>
+    <a href="/tasks/{{project_id}}/1/1">Переход к задачам проекта</a>
+    <p><a href="/update_task/{{project_id}}/{{task_id}}/0">Изменение задачи</p>
   </form>
-  <form action="/timer/{{login}}/{{project_name}}/{{task_name}}" method="POST">
+  <form action="/timer/{{project_id}}/{{task_id}}" method="POST">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     {% if status == "Пассивный" %}
       <p><input type="submit" class="button" name="start" value="   Старт   "></p>

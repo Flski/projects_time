@@ -1,5 +1,5 @@
 from dao.dbuser import DBUser
-from werkzeug.security import generate_password_hash, check_password_hash
+from security.password_hash import password_hash_f
 
 async def registration(login_, password, password1):
     if 4 <= len(login_.strip()) <= 100  and 16 <= len(password.strip()) <= 10000 and password.strip() == password1.strip():
@@ -8,7 +8,7 @@ async def registration(login_, password, password1):
         d = [i for i in password.strip() if i in "0123456789"]
         if len(s) >= 1 and len(d) >= 1:
             if not await DBUser.get_user_by_login(login_.strip()):
-                password_hash = generate_password_hash(password.strip())
+                password_hash = password_hash_f.hash(password.strip())
                 if await DBUser.add_user(login_.strip(), password_hash):
                     return True
             else:
@@ -25,7 +25,7 @@ async def login(login_, password):
         if len(s) >= 1 and len(d) >= 1:
             user = await DBUser.get_user_by_login(login_.strip())
             if user:
-                if check_password_hash(user.password_hash, password.strip()):
+                if password_hash_f.verify(password=password.strip(), hash=user[2]):
                     return True
                 else:
                     return {"error": "Неверный логин или пароль", "code": 3}

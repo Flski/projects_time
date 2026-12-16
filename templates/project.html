@@ -39,6 +39,9 @@
     <p><input type="submit" class="button" name="delete" value="Удаление"></p>
     <p><a href="/update_project/{{project_id}}/0">Изменение проекта</a></p>
     <p><a href="/projects/1/1">Переход к проектам</a></p>
+    {% if tasks == True %}
+    <p><a href="/tasks/{{project_id}}/1/1">Переход к задачам проекта</a></p>
+    {% endif %}
   </form>
 </div>
 </article>
