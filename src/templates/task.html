@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="/static/style/styles.css">
+<title>Задача</title>
+</head>
+<body>
+<main class="container">
+<nav class="nav">
+  <ul>
+    <li><strong>Учёт времени проектов и задач</strong></li>
+  </ul>
+  <ul>
+    <li>
+      <details class="dropdown">
+        <summary>
+          ☰
+        </summary>
+      <ul dir="rtl">
+      <li><a href="/profile">Учётная запись</a></li>
+      <li><a href="/projects/1/1">Проекты</a></li>
+      <li><a href="/add_project/0">Новый проект</a></li>
+      <li><a href="/exit">Выход</a></li>
+      </ul>
+      </details>
+    </li>
+  </ul>
+</nav>
+<article>
+<div class="content">
+  <form action="/delete_task/{{project_id}}/{{task_id}}" method="POST">
+    <h1>Задача</h1>
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <p><input type="text" class="name" name="name" value="Название задачи: {{name}}" readonly></p>
+    <p><input type="text" class="name" name="project_name" value="Название проекта: {{project_name}}" readonly></p>
+    <p><input type="text" class="created_at" name="created_at" value="Дата и время: {{created_at}}" readonly></p>
+    <p><input type="text" class="status" name="status" value="Статус: {{status}}" readonly></p>
+    <p><textarea class="description" name="description" readonly>Описание: {{description}}</textarea></p>
+    {% if datetime_start %}
+      <p><input type="text" class="datetime_start" name="datetime_start" value="Дата и время старта: {{datetime_start}}" readonly></p>
+    {% endif %}
+    {% if datetime_end %}
+      <p><input type="text" class="datetime_end" name="datetime_end" value="Дата и время завершения: {{datetime_end}}" readonly></p>
+    {% endif %}
+    {% if duration != None %}
+      <p><input type="text" class="duration" name="duration" value="Продолжительность: {{duration}}" readonly></p>
+    {% endif %}
+    <p><input type="submit" class="button" name="delete" value="Удаление"></p>
+    <a href="/tasks/{{project_id}}/1/1">Переход к задачам проекта</a>
+    <p><a href="/update_task/{{project_id}}/{{task_id}}/0">Изменение задачи</p>
+  </form>
+  <form action="/timer/{{project_id}}/{{task_id}}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    {% if status == "Пассивный" %}
+      <p><input type="submit" class="button" name="start" value="   Старт   "></p>
+    {% endif %}
+    {% if status == "Старт" %}
+      <p><input type="submit" class="button" name="pause" value="Пауза">
+      <input type="submit" class="button" name="stop" value="Завершение"></p>
+    {% endif %}
+    {% if status == "Пауза" %}
+      <p><input type="submit" class="button" name="start" value="Старт">
+      <input type="submit" class="button" name="stop" value="Завершение"></p>
+    {% endif %}
+  </form>
+</div>
+</article>
+</main>
+</body>
+</html>

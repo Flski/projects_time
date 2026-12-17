@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: psgr
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=617d3ca5ce48b56a824f3fa8323fa33060a3a83044ff01de669c740994be80e701d3ae5d26601c0693f6eabb3daeab7600354b358796e35644e240e91e9e78a5f6a8cb26ea40ab525e506f78c14702022ae30ac7c2fba6bfe684da4826fa0c5bfb56ca1a199ea49352efa6dc2fcc834dcfa405416d4700959528b835f07dfcd1a4aaac703d583a8dadf6d6792256eaa977e551c20aca269675e1319aa0fee2d4f9be6eb51516ee0a10b3ddf4dd0d05652e7e09515c805458b60f0b94d32104933da7371c7ced9f5f
+      - POSTGRES_DB=projects_time
+    networks:
+      - dbnet
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "3m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d projects_time"]
+      interval: 3s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  webapp:
+    build: .
+    image: webapp
+    container_name: webapp
+    volumes:
+      - .:/webapp-data
+    networks:
+      - dbnet
+    ports:
+      - "0.0.0.0:8000:8000"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "3m"
+        max-file: "3"      
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  dbnet:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  webapp-data:

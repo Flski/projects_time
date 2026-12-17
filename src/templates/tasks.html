@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<title>Задачи</title>
+<link rel="stylesheet" href="/static/style/styles.css">
+<style>
+  .content a {
+    padding: 4px;
+  }
+</style>
+</head>
+<body>
+<main class="container">
+<nav class="nav">
+  <ul>
+    <li><strong>Учёт времени проектов и задач</strong></li>
+  </ul>
+  <ul>
+    <li>
+      <details class="dropdown">
+        <summary>
+          ☰
+        </summary>
+      <ul dir="rtl">
+      <li><a href="/profile">Учётная запись</a></li>
+      <li><a href="/projects/1/1">Проекты</a></li>
+      <li><a href="/add_project/0">Новый проект</a></li>
+      <li><a href="/exit">Выход</a></li>
+      </ul>
+      </details>
+    </li>
+  </ul>
+</nav>
+<article>
+<div class="content">
+  {% if tasks %}
+  {% if srt == 1 %}
+  <h1>Задачи (Проект: {{project_name}} ; Страница {{page}}), Cортировка по возрастанию даты создания:</h1>
+  {% endif %}
+  {% if srt == 2%}
+  <h1>Задачи (Проект: {{project_name}} ; Страница {{page}}), Cортировка по убыванию даты создания:</h1>
+  {% endif %}
+  <p><a href="/add_task/{{project_id}}/0">Новая задача</a></p>
+  <p><a href="/projects/1/1">Переход к проектам</a></p>
+  <p><a href="/tasks/{{project_id}}/{{page}}/1">Сортировка по возрастанию</a>
+  <a href="/tasks/{{project_id}}/{{page}}/2">Сортировка по убыванию</a></p>
+  <ul>
+    {% for i in tasks %}
+    <li>Название: {{i[1]}}, Дата создания: {{i[4]}},
+      {% if i[3] == "start" %}
+        Статус: Старт
+      {% endif %}
+      {% if i[3] == "pause" %}
+        Статус: Пауза
+      {% endif %}
+      {% if i[3] == "passive" %}
+        Статус: Пассивный
+      {% endif %}
+      {% if i[3] == "stop" %}
+        Статус: Завершенная
+      {% endif %}
+    <a href="/task/{{project_id}}/{{i[0]}}">Просмотр и изменение</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <h1>Задачи (Проект: {{project_name}}; Страница {{page}}): Задачи отсутствуют</h1>
+  <p><a href="/add_task/{{project_id}}/0">Новая задача</a></p>
+  <p><a href="/projects/1/1">Переход к проектам</a></p>
+  {% endif %}
+  {% if pages > 1 %}
+  <p>
+  {% for i in range(1, pages+1) %}
+  <a href="/tasks/{{project_id}}/{{i}}/{{srt}}">{{i}}</a>
+  {% endfor %}
+  </p>
+  {% endif %}
+</div>
+</article>
+</main>
+</body>
+</html>

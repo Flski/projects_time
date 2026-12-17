@@ -1,0 +1,10 @@
+fastapi
+pydantic-settings
+uvicorn
+python-multipart
+greenlet
+sqlalchemy
+asyncpg
+jinja2
+authx
+pwdlib[argon2]

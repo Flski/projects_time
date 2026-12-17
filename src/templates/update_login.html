@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<title>Изменение логина</title>
+<link rel="stylesheet" href="/static/style/styles.css">
+<style>
+    .error {
+    min-height: 80px;
+    resize: none;
+  }
+</style>
+</head>
+<body>
+<main class="container">
+<nav class="nav">
+  <ul>
+    <li><strong>Учёт времени проектов и задач</strong></li>
+  </ul>
+  <ul>
+    <li>
+      <details class="dropdown">
+        <summary>
+          ☰
+        </summary>
+      <ul dir="rtl">
+      <li><a href="/profile">Учётная запись</a></li>
+      <li><a href="/projects/1/1">Проекты</a></li>
+      <li><a href="/add_project/0">Новый проект</a></li>
+      <li><a href="/exit">Выход</a></li>
+      </ul>
+      </details>
+    </li>
+  </ul>
+</nav>
+<article>
+<div class="content">
+  <form action="/update_login/{{error}}" method="POST">
+    <h1>Изменение логина</h1>
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    {% if error != 0 %}
+    {% if error != 5 %}
+    <p><textarea class="error" readonly>Ошибка: {{error_all}}</textarea></p>
+    {% else %}
+    <p><textarea class="error" readonly>{{error_all}}</textarea></p>
+    {% endif %}
+    {% endif %}
+    <p><input type="password" class="password" name="password" value="" placeholder="Текущий пароль" maxlength="10000" required></p>
+    <p><input type="text" class="login" name="login" value="" placeholder="Новый логин (от 4 до 100 символов)" maxlength="100" required></p>
+    <p><input type="submit" class="button" value="Изменение"></p>
+    <p><a href="/profile">Переход на страницу учётной записи</a></p>
+  </form>
+</div>
+</article>
+</main>
+</body>
+</html>
