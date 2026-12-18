@@ -53,21 +53,22 @@ async def add_project(login, name, created_at=None, description=None):
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
     dct = {}
+    tz = datetime.timezone(datetime.timedelta(hours=3), name="MSC")
     if 1 <= len(name.strip()) <= 100:
         dct["user_id"] = user[0]
         dct["name"] = name.strip()
         if created_at:
             try:
-                datetime_now = str(datetime.datetime.now())[:19]
+                datetime_now = str(datetime.datetime.now(tz))[:19]
                 if int(created_at.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                 and 1 <= int(created_at.strip()[5:7]) <= 12 and 1 <= int(created_at.strip()[8:10]) <= 31 and\
-                0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:]) <= 60:
-                    if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
+                0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:19]) <= 60:
+                    if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.fromisoformat(datetime_now):
                         dct["created_at"] = created_at.strip()
                     else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 4}
                 else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 4}
             except: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 4}
-        else: dct["created_at"] = str(datetime.datetime.now())[:19]
+        else: dct["created_at"] = str(datetime.datetime.now(tz))[:19]
         if description:
             if len(description) <= 10000:
                 dct["description"] = description
@@ -81,6 +82,7 @@ async def update_project(login, project_id, name=None, created_at=None, descript
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
     project = await DBProject.get_project_by_id(project_id)
+    tz = datetime.timezone(datetime.timedelta(hours=3), name="MSC")
     if project == None:
         return {"error": "Проекта не существует"}
     else:
@@ -97,11 +99,11 @@ async def update_project(login, project_id, name=None, created_at=None, descript
             if created_at:
                 if created_at.strip() != project[3]:
                     try:
-                        datetime_now = str(datetime.datetime.now())[:19]
+                        datetime_now = str(datetime.datetime.now(tz))[:19]
                         if int(created_at.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                         and 1 <= int(created_at.strip()[5:7]) <= 12 and 1 <= int(created_at.strip()[8:10]) <= 31 and\
-                        0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:]) <= 60:
-                            if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
+                        0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:19]) <= 60:
+                            if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.fromisoformat(datetime_now):
                                dct["created_at"] = created_at.strip()
                             else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
                         else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}

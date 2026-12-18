@@ -8,7 +8,7 @@ class Settings(BaseSettings):
   POSTGRES_PASSWORD: str
   POSTGRES_DB: str
   model_config = SettingsConfigDict(
-    env_file=os.path.join(os.path.dirname(__file__), ".env"),
+    env_file=os.path.join(os.path.dirname("main.py"), ".env"),
     env_file_encoding="UTF-8"
   )
 

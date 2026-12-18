@@ -52,14 +52,15 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
             dct = {}
             dct["name"] = name.strip()
             dct["project_id"] = project[0]
+            tz = datetime.timezone(datetime.timedelta(hours=3), name="MSC")
 
             if created_at:
                 try:
-                    datetime_now = str(datetime.datetime.now())[:19]
+                    datetime_now = str(datetime.datetime.now(tz))[:19]
                     if int(created_at.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(created_at.strip()[5:7]) <= 12 and 1 <= int(created_at.strip()[8:10]) <= 31 and \
-                            0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:]) <= 60:
-                        if datetime.datetime.fromisoformat(project[3]) <= datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
+                            0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:19]) <= 60:
+                        if datetime.datetime.fromisoformat(project[3]) <= datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.fromisoformat(datetime_now):
                             dct["created_at"] = created_at.strip()
                         else:
                             return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
@@ -68,7 +69,7 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
                 except:
                     return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
             else:
-                dct["created_at"] = str(datetime.datetime.now())[:19]
+                dct["created_at"] = str(datetime.datetime.now(tz))[:19]
 
             if description:
                 if len(description) <= 10000:
@@ -91,11 +92,11 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
 
                     if datetime_start:
                         try:
-                            datetime_now = str(datetime.datetime.now())[:19]
+                            datetime_now = str(datetime.datetime.now(tz))[:19]
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_start.strip()[5:7]) <= 12 and 1 <= int(datetime_start.strip()[8:10]) <= 31 and \
-                            0 <= int(datetime_start.strip()[11:13]) <= 23 and 0 <= int(datetime_start.strip()[14:16]) <= 60 and 0 <= int(datetime_start.strip()[17:]) <= 60:
-                                if datetime.datetime.fromisoformat(dct["created_at"]) <= datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.now():
+                            0 <= int(datetime_start.strip()[11:13]) <= 23 and 0 <= int(datetime_start.strip()[14:16]) <= 60 and 0 <= int(datetime_start.strip()[17:19]) <= 60:
+                                if datetime.datetime.fromisoformat(dct["created_at"]) <= datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_start"] = datetime_start.strip()
                                 else:
                                     return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
@@ -106,12 +107,12 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
 
                     if datetime_end:
                         try:
-                            datetime_now = str(datetime.datetime.now())[:19]
+                            datetime_now = str(datetime.datetime.now(tz))[:19]
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_end.strip()[5:7]) <= 12 and 1 <= int(datetime_end.strip()[8:10]) <= 31 and \
-                            0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip()[17:]) <= 60:
+                            0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip(tz)[17:19]) <= 60:
                                 if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_end.strip()) <= \
-                                datetime.datetime.now():
+                                datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_end"] = datetime_end.strip()
                                 else:
                                     return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
@@ -146,6 +147,7 @@ async def update_task(login, project_id, task_id, name, created_at=None, descrip
             if task[-1] != project[0]: return {"error": "Задачи не существует"}
 
             dct = {}
+            tz = datetime.timezone(datetime.timedelta(hours=3), name="MSC")
             if name != task[1]:
                 if 1 <= len(name.strip()) <= 100:
                     dct["name"] = name.strip()
@@ -156,11 +158,11 @@ async def update_task(login, project_id, task_id, name, created_at=None, descrip
             if created_at:
                 if created_at.strip() != task[4]:
                     try:
-                        datetime_now = str(datetime.datetime.now())[:19]
+                        datetime_now = str(datetime.datetime.now(tz))[:19]
                         if int(created_at.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                         and 1 <= int(created_at.strip()[5:7]) <= 12 and 1 <= int(created_at.strip()[8:10]) <= 31 and \
-                        0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:]) <= 60:
-                            if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.now():
+                        0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:19]) <= 60:
+                            if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.fromisoformat(datetime_now):
                                 dct["created_at"] = created_at.strip()
                             else:
                                 return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
@@ -196,11 +198,11 @@ async def update_task(login, project_id, task_id, name, created_at=None, descrip
 
                     if datetime_start:
                         try:
-                            datetime_now = str(datetime.datetime.now())[:19]
+                            datetime_now = str(datetime.datetime.now(tz))[:19]
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_start.strip()[5:7]) <= 12 and 1 <= int(datetime_start.strip()[8:10]) <= 31 and \
-                            0 <= int(datetime_start.strip()[11:13]) <= 23 and 0 <= int(datetime_start.strip()[14:16]) <= 60 and 0 <= int(datetime_start.strip()[17:]) <= 60:
-                                if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.now():
+                            0 <= int(datetime_start.strip()[11:13]) <= 23 and 0 <= int(datetime_start.strip()[14:16]) <= 60 and 0 <= int(datetime_start.strip()[17:19]) <= 60:
+                                if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_start"] = datetime_start.strip()
                                 else:
                                     return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
@@ -214,9 +216,9 @@ async def update_task(login, project_id, task_id, name, created_at=None, descrip
                             datetime_now = str(datetime.datetime.now())[:19]
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_end.strip()[5:7]) <= 12 and 1 <= int(datetime_end.strip()[8:10]) <= 31 and \
-                            0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip()[17:]) <= 60:
+                            0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip()[17:19]) <= 60:
                                 if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_end.strip()) <= \
-                                datetime.datetime.now():
+                                datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_end"] = datetime_end.strip()
                                 else:
                                     return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
