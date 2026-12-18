@@ -101,6 +101,8 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
             sum_time_logs = None
             datetime_start = None
             datetime_end = None
+            tz = datetime.timezone(datetime.timedelta(hours=3), name="MSC")
+
             if time_logs:
                 datetime_start = time_logs[0][1]
                 if task_f[3] == "stop":
@@ -110,7 +112,7 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
                     if i[2] != None:
                         sum_time_logs += (datetime.datetime.fromisoformat(i[2])-datetime.datetime.fromisoformat(i[1]))
                     else:
-                        sum_time_logs += (datetime.datetime.fromisoformat(str(datetime.datetime.now())[:19]) - datetime.datetime.fromisoformat(i[1]))
+                        sum_time_logs += (datetime.datetime.fromisoformat(str(datetime.datetime.now(tz))[:19]) - datetime.datetime.fromisoformat(i[1]))
 
             if task_f[3] == "passive":
                 status = "Пассивный"
@@ -121,7 +123,7 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
             if task_f[3] == "pause":
                 status = "Пауза"
             return templates.TemplateResponse(name="task.html", request=request, context={"login": user[1],
-            "project_id": project_f[0], "project_name": project_f[1], "task_id": task_f[0], "name": task_f[1],
+            "project_id": project_f[0], "project_name": project_f[1], "project_created_at": project_f[3], "task_id": task_f[0], "name": task_f[1],
             "description": task_f[2] if task_f[2] != None else "", "status": status,
             "created_at": task_f[4], "duration": sum_time_logs, "datetime_start": datetime_start, "datetime_end": datetime_end, "csrf_token": csrf_token})
         else: raise HTTPException(status_code=404, detail="Not found")

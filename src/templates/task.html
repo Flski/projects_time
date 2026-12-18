@@ -35,17 +35,18 @@
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     <p><input type="text" class="name" name="name" value="Название задачи: {{name}}" readonly></p>
     <p><input type="text" class="name" name="project_name" value="Название проекта: {{project_name}}" readonly></p>
-    <p><input type="text" class="created_at" name="created_at" value="Дата и время: {{created_at}}" readonly></p>
+    <p><input type="text" class="project_created_at" name="project_created_at" value="Дата и время создания проекта: {{project_created_at}}" readonly></p>
+    <p><input type="text" class="created_at" name="created_at" value="Дата и время создания задачи: {{created_at}}" readonly></p>
     <p><input type="text" class="status" name="status" value="Статус: {{status}}" readonly></p>
-    <p><textarea class="description" name="description" readonly>Описание: {{description}}</textarea></p>
+    <p><textarea class="description" name="description" readonly>Описание задачи: {{description}}</textarea></p>
     {% if datetime_start %}
-      <p><input type="text" class="datetime_start" name="datetime_start" value="Дата и время старта: {{datetime_start}}" readonly></p>
+      <p><input type="text" class="datetime_start" name="datetime_start" value="Дата и время старта задачи: {{datetime_start}}" readonly></p>
     {% endif %}
     {% if datetime_end %}
-      <p><input type="text" class="datetime_end" name="datetime_end" value="Дата и время завершения: {{datetime_end}}" readonly></p>
+      <p><input type="text" class="datetime_end" name="datetime_end" value="Дата и время завершения задачи: {{datetime_end}}" readonly></p>
     {% endif %}
     {% if duration != None %}
-      <p><input type="text" class="duration" name="duration" value="Продолжительность: {{duration}}" readonly></p>
+      <p><input type="text" class="duration" name="duration" value="Продолжительность задачи: {{duration}}" readonly></p>
     {% endif %}
     <p><input type="submit" class="button" name="delete" value="Удаление"></p>
     <a href="/tasks/{{project_id}}/1/1">Переход к задачам проекта</a>

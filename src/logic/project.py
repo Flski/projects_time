@@ -104,6 +104,13 @@ async def update_project(login, project_id, name=None, created_at=None, descript
                         and 1 <= int(created_at.strip()[5:7]) <= 12 and 1 <= int(created_at.strip()[8:10]) <= 31 and\
                         0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:19]) <= 60:
                             if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.fromisoformat(datetime_now):
+                               tasks_for_project = await DBTask.get_tasks_by_project_id(project[0])
+                               if tasks_for_project:
+                                   for i in tasks_for_project:
+                                       if datetime.datetime.fromisoformat(created_at.strip()) > datetime.datetime.fromisoformat(i[4]):
+                                           return {
+                                               "error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ",
+                                               "code": 3}
                                dct["created_at"] = created_at.strip()
                             else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
                         else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
