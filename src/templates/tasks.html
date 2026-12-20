@@ -15,15 +15,12 @@
 <main class="container">
 <nav class="nav">
   <ul>
-    <li><strong>Учёт времени проектов и задач</strong></li>
-  </ul>
-  <ul>
     <li>
       <details class="dropdown">
         <summary>
           ☰
         </summary>
-      <ul dir="rtl">
+      <ul>
       <li><a href="/profile">Учётная запись</a></li>
       <li><a href="/projects/1/1">Проекты</a></li>
       <li><a href="/add_project/0">Новый проект</a></li>
@@ -48,7 +45,9 @@
   <a href="/tasks/{{project_id}}/{{page}}/2">Сортировка по убыванию</a></p>
   <ul>
     {% for i in tasks %}
-    <li>Название: {{i[1]}}, Дата создания: {{i[4]}},
+    <li style="list-style: none">
+    <article>
+      <p>Название: {{i[1]}}, Дата создания: {{i[4]}},
       {% if i[3] == "start" %}
         Статус: Старт
       {% endif %}
@@ -61,7 +60,9 @@
       {% if i[3] == "stop" %}
         Статус: Завершенная
       {% endif %}
-    <a href="/task/{{project_id}}/{{i[0]}}">Просмотр и изменение</a>
+      </p>
+    <p><a href="/task/{{project_id}}/{{i[0]}}">Просмотр и изменение</a></p>
+    </article>
     </li>
     {% endfor %}
   </ul>

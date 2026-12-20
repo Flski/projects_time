@@ -28,7 +28,7 @@ async def tasks_g(request: Request, project_id: int, page: int, srt: int, data: 
         if pages == 0: pages = 1
         if 0 < page > pages: raise HTTPException(status_code=404, detail="Not found")
         return templates.TemplateResponse(name="tasks.html", request=request, context={"login": user[1],
-        "project_id": project_f[0], "tasks": tasks[(page-1)*10:page*10], "pages": pages, "page": page, "srt": srt})
+        "project_id": project_f[0], "project_name": project_f[1], "tasks": tasks[(page-1)*10:page*10], "pages": pages, "page": page, "srt": srt})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.get("/add_task/{project_id}/{error}", response_class=HTMLResponse)
