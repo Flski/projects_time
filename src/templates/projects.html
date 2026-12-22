@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/static/style/styles.css">
 <style>
   .content a {
-    padding: 4px;
+    padding: 2px;
   }
 </style>
 </head>
@@ -44,15 +44,13 @@
   <a href="/projects/{{page}}/2">Сортировка по убыванию даты создания</a></p>
   <ul>
     {% for i in projects %}
-    <li style="list-style: none">
-    <article>
-      <p>Название: {{i[0][0][1]}}, Дата создания: {{i[0][0][3]}}, Статус: {{i[0][1]}}</p><p><a href="/project/{{i[0][0][0]}}">Просмотр и изменение</a>
+    <li>
+      <p>Название: {{i[0][0][1]}}, Дата создания: {{i[0][0][3]}}, Статус: {{i[0][1]}} <a href="/project/{{i[0][0][0]}}">Просмотр и изменение</a>
     <a href="/add_task/{{i[0][0][0]}}/0">Новая задача</a>
     {% if i[1] == True %}
     <a href="/tasks/{{i[0][0][0]}}/1/1">Задачи</a>
     {% endif %}
     </p>
-    </article>
     </li>
     {% endfor %}
   </ul>

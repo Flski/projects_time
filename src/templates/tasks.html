@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/static/style/styles.css">
 <style>
   .content a {
-    padding: 4px;
+    padding: 2px;
   }
 </style>
 </head>
@@ -45,8 +45,7 @@
   <a href="/tasks/{{project_id}}/{{page}}/2">Сортировка по убыванию</a></p>
   <ul>
     {% for i in tasks %}
-    <li style="list-style: none">
-    <article>
+    <li>
       <p>Название: {{i[1]}}, Дата создания: {{i[4]}},
       {% if i[3] == "start" %}
         Статус: Старт
@@ -60,9 +59,7 @@
       {% if i[3] == "stop" %}
         Статус: Завершенная
       {% endif %}
-      </p>
-    <p><a href="/task/{{project_id}}/{{i[0]}}">Просмотр и изменение</a></p>
-    </article>
+    <a href="/task/{{project_id}}/{{i[0]}}">Просмотр и изменение</a></p>
     </li>
     {% endfor %}
   </ul>
