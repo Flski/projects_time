@@ -3,14 +3,15 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from authx import TokenPayload
 import os
+import datetime
 from math import ceil
 from security.security import security
 from logic.project import get_projects, add_project, get_project, delete_project, update_project
-from logic.task import get_tasks
+from logic.task import get_tasks, get_task
 from dao.dbuser import DBUser
+from dao.dbtimelog import DBTimelog
 
 router = APIRouter(tags=["project"])
-
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname("main.py"), "templates"))
 
 @router.get("/projects/{page}/{srt}", response_class=HTMLResponse)
@@ -88,11 +89,25 @@ async def project_g(request: Request, project_id: int, data: TokenPayload=Depend
     if type(project_f) != dict:
         csrf_token = request.cookies.get("csrf_access_token")
         tasks_f = await get_tasks(user[1], project_f[0])
-        if tasks_f != None and type(tasks_f) != dict and tasks_f != []: tasks = True
+        tz = datetime.timezone(datetime.timedelta(hours=3), name="MSC")
+        sum_time_logs = datetime.timedelta(seconds=0)
+        if tasks_f != None and type(tasks_f) != dict and tasks_f != []:
+            tasks = True
+            for i in tasks_f:
+                task_f = await get_task(user[1], project_f[0], i[0])
+                time_logs = await DBTimelog.get_time_logs_by_task_id(task_f[0])
+                if time_logs:
+                    for i in time_logs:
+                        if i[2] != None:
+                            sum_time_logs += (
+                            datetime.datetime.fromisoformat(i[2]) - datetime.datetime.fromisoformat(i[1]))
+                        else:
+                            sum_time_logs += (datetime.datetime.fromisoformat(
+                            str(datetime.datetime.now(tz))[:19]) - datetime.datetime.fromisoformat(i[1]))
         else: tasks = False
         return templates.TemplateResponse(name="project.html", request=request, context={"login": user[1], "name": project_f[1],
         "description": project_f[2] if project_f[2] != None else "", "created_at": project_f[3],
-        "csrf_token": csrf_token, "project_id": project_f[0], "tasks": tasks})
+        "csrf_token": csrf_token, "project_id": project_f[0], "tasks": tasks, "duration": sum_time_logs})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.post("/delete_project/{project_id}", response_class=HTMLResponse)
