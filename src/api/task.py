@@ -125,7 +125,7 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
             return templates.TemplateResponse(name="task.html", request=request, context={"login": user[1],
             "project_id": project_f[0], "project_name": project_f[1], "project_created_at": project_f[3], "task_id": task_f[0], "name": task_f[1],
             "description": task_f[2] if task_f[2] != None else "", "status": status,
-            "created_at": task_f[4], "duration": str(sum_time_logs).replace("days", "дней") if sum_time_logs != None else sum_time_logs,
+            "created_at": task_f[4], "duration": (str(sum_time_logs).replace("days", "дней")).replace("day", "день") if sum_time_logs != None else sum_time_logs,
             "datetime_start": datetime_start, "datetime_end": datetime_end, "csrf_token": csrf_token})
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")

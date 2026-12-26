@@ -107,7 +107,7 @@ async def project_g(request: Request, project_id: int, data: TokenPayload=Depend
         else: tasks = False
         return templates.TemplateResponse(name="project.html", request=request, context={"login": user[1], "name": project_f[1],
         "description": project_f[2] if project_f[2] != None else "", "created_at": project_f[3],
-        "csrf_token": csrf_token, "project_id": project_f[0], "tasks": tasks, "duration": sum_time_logs})
+        "csrf_token": csrf_token, "project_id": project_f[0], "tasks": tasks, "duration": (str(sum_time_logs).replace("days", "дней")).replace("day", "день")})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.post("/delete_project/{project_id}", response_class=HTMLResponse)
