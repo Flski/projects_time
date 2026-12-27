@@ -3,7 +3,7 @@ from dao.dbuser import DBUser
 from dao.dbtask import DBTask
 import datetime
 
-async def get_projects(login, srt):
+async def get_projects(login, srt, flr=None):
     user = await DBUser.get_user_by_login(login)
     if not user: return {"error": "Пользователя не существует"}
     projects = await DBProject.get_projects_by_user_id(user[0])
@@ -20,6 +20,12 @@ async def get_projects(login, srt):
                 if len([i for i in tasks if i[3] == "stop"]) == len(tasks):
                     res.append([i, "Завершенный"])
             else: res.append([i, "Пассивный"])
+        if flr == 1:
+            res = [i for i in res if i[1] == "Активный"]
+        if flr == 2:
+            res = [i for i in res if i[1] == "Пассивный"]
+        if flr == 3:
+            res = [i for i in res if i[1] == "Завершённый"]
         if srt == 1:
             res = sorted(res, key=lambda x: datetime.datetime.fromisoformat(x[0][3]), reverse=False)
         if srt == 2:

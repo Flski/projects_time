@@ -14,14 +14,15 @@ from dao.dbtimelog import DBTimelog
 router = APIRouter(tags=["project"])
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname("main.py"), "templates"))
 
-@router.get("/projects/{page}/{srt}", response_class=HTMLResponse)
-async def projects_g(request: Request, page: int, srt: int, data: TokenPayload=Depends(security.access_token_required)):
+@router.get("/projects/{page}/{srt}/{flr}", response_class=HTMLResponse)
+async def projects_g(request: Request, page: int, srt: int, flr: int, data: TokenPayload=Depends(security.access_token_required)):
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(page) != int: raise HTTPException(status_code=404, detail="Not found")
     if page <= 0: raise HTTPException(status_code=404, detail="Not found")
     if srt not in [1, 2]: raise HTTPException(status_code=404, detail="Not found")
-    projects = await get_projects(user[1], srt)
+    if flr not in [0, 1, 2, 3]: raise HTTPException(status_code=404, detail="Not found")
+    projects = await get_projects(user[1], srt, flr)
     pages = ceil(len(projects)/10)
     if pages == 0: pages = 1
     if page > pages: raise HTTPException(status_code=404, detail="Not found")
@@ -35,7 +36,7 @@ async def projects_g(request: Request, page: int, srt: int, data: TokenPayload=D
                 projects1.append([projects[i], False])
         projects1 = projects1[(page-1)*10:page*10]
     return templates.TemplateResponse(name="projects.html", request=request, context={"login": user[1],
-    "projects": projects1, "page": page, "pages": pages, "srt": srt})
+    "projects": projects1, "page": page, "pages": pages, "srt": srt, "flr": flr})
 
 @router.get("/add_project/{error}", response_class=HTMLResponse)
 async def add_project_g(request: Request, error: int, data: TokenPayload=Depends(security.access_token_required)):
@@ -120,7 +121,7 @@ async def project_p(request: Request, project_id: int, data: TokenPayload=Depend
         project_f = await get_project(user[1], project_id)
         if type(project_f) != dict:
             await delete_project(user[1], project_f[0])
-            return RedirectResponse(url="/projects/1/1", status_code=303)
+            return RedirectResponse(url="/projects/1/1/0", status_code=303)
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
 

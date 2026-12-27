@@ -33,5 +33,6 @@ CREATE TABLE IF NOT EXISTS time_logs (
 );
 
 CREATE INDEX IF NOT EXISTS index_login ON clients(login);
+CREATE INDEX IF NOT EXISTS index_user_id ON clients(id);
 CREATE INDEX IF NOT EXISTS index_project_id ON projects(id);
 CREATE INDEX IF NOT EXISTS index_task_id ON tasks(id);

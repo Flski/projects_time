@@ -16,19 +16,29 @@ router = APIRouter(tags=["task"])
 
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname("main.py"), "templates"))
 
-@router.get("/tasks/{project_id}/{page}/{srt}", response_class=HTMLResponse)
-async def tasks_g(request: Request, project_id: int, page: int, srt: int, data: TokenPayload=Depends(security.access_token_required)):
+@router.get("/tasks/{project_id}/{page}/{srt}/{flr}", response_class=HTMLResponse)
+async def tasks_g(request: Request, project_id: int, page: int, srt: int, flr: int, data: TokenPayload=Depends(security.access_token_required)):
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if srt not in [1, 2]: raise HTTPException(status_code=404, detail="Not found")
+    if flr not in [0, 1, 2, 3, 4]: raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
         tasks = await get_tasks(user[1], project_f[0], srt)
+        if tasks:
+            if flr == 1:
+                tasks = [i for i in tasks if i[3] == "start"]
+            if flr == 2:
+                tasks = [i for i in tasks if i[3] == "pause"]
+            if flr == 3:
+                tasks = [i for i in tasks if i[3] == "passive"]
+            if flr == 4:
+                tasks = [i for i in tasks if i[3] == "stop"]
         pages = ceil(len(tasks)/10)
         if pages == 0: pages = 1
         if 0 < page > pages: raise HTTPException(status_code=404, detail="Not found")
         return templates.TemplateResponse(name="tasks.html", request=request, context={"login": user[1],
-        "project_id": project_f[0], "project_name": project_f[1], "tasks": tasks[(page-1)*10:page*10], "pages": pages, "page": page, "srt": srt})
+        "project_id": project_f[0], "project_name": project_f[1], "tasks": tasks[(page-1)*10:page*10], "pages": pages, "page": page, "srt": srt, "flr": flr})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.get("/add_task/{project_id}/{error}", response_class=HTMLResponse)
@@ -142,7 +152,7 @@ async def task_p(request: Request, project_id: int, task_id: int, data: TokenPay
             task_f = await get_task(user[1], project_f[0], task_id)
             if type(task_f) != dict and task_f != None:
                 await delete_task(user[1], project_f[0], task_f[0])
-                return RedirectResponse(url=f"/tasks/{project_f[0]}/1/1", status_code=303)
+                return RedirectResponse(url=f"/tasks/{project_f[0]}/1/1/0", status_code=303)
             else: raise HTTPException(status_code=404, detail="Not found")
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
