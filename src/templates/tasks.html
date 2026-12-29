@@ -43,17 +43,17 @@
   {% endif %}
   <p><a href="/add_task/{{project_id}}/0">Новая задача</a></p>
   <p><a href="/projects/1/1/0">Переход к проектам</a></p>
+  <p><a href="/tasks/{{project_id}}/{{page}}/1/{{flr}}">Сортировка по возрастанию</a>
+  <a href="/tasks/{{project_id}}/{{page}}/2/{{flr}}">Сортировка по убыванию</a></p>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/0">Все задачи</a>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/1">Задачи (старт)</a>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/2">Задачи (пауза)</a>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/3">Пассивные задачи</a>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/4">Завершённые задачи</a>
-  <p><a href="/tasks/{{project_id}}/{{page}}/1/{{flr}}">Сортировка по возрастанию</a>
-  <a href="/tasks/{{project_id}}/{{page}}/2/{{flr}}">Сортировка по убыванию</a></p>
-  <ul>
+    <ul>
     {% for i in tasks %}
     <li>
-      <p>Название: {{i[1]}}, Дата создания: {{i[4]}},
+      <p>Название: {{i[1]}}, Дата и время создания: {{i[4]}},
       {% if i[3] == "start" %}
         Статус: Старт
       {% endif %}

@@ -35,7 +35,7 @@
     <h1>Изменение проекта</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     {% if error != 0 %}
-    {% if error != 5 %}
+    {% if error != 6 %}
     <p><textarea class="error" readonly>Ошибка: {{error_all}}</textarea></p>
     {% else %}
     <p><textarea class="error" readonly>{{error_all}}</textarea></p>
