@@ -61,7 +61,7 @@ class DBProject:
     @classmethod
     async def update_project_by_id(cls, id, dct):
         try:
-            if dct.get("name"):
+            if dct.get("name") !=  None:
                 async with session_factory() as session:
                     found_project = await session.execute(text("SELECT name FROM projects WHERE name=:name AND user_id=:user_id"), \
                     {"name": dct["name"], "user_id": dct["user_id"]})
@@ -70,12 +70,12 @@ class DBProject:
                         await session.execute(sql, {"name": dct.get("name"), "id": id})
                         await session.commit()
                     else: return False
-            if dct.get("description"):
+            if dct.get("description") !=  None:
                 async with session_factory() as session:
                     sql = text("UPDATE projects SET description=:description WHERE id=:id")
                     await session.execute(sql, {"description": dct.get("description"), "id": id})
                     await session.commit()
-            if dct.get("created_at"):
+            if dct.get("created_at") !=  None:
                 async with session_factory() as session:
                     sql = text("UPDATE projects SET created_at=:created_at WHERE id=:id")
                     await session.execute(sql, {"created_at": dct.get("created_at"), "id": id})

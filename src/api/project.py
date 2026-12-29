@@ -106,9 +106,15 @@ async def project_g(request: Request, project_id: int, data: TokenPayload=Depend
                             sum_time_logs += (datetime.datetime.fromisoformat(
                             str(datetime.datetime.now(tz))[:19]) - datetime.datetime.fromisoformat(i[1]))
         else: tasks = False
+        if "days" in str(sum_time_logs):
+            sum_time_logs = str(sum_time_logs).replace(" days", "")
+            sum_time_logs = "Дни: " + str(sum_time_logs)
+        if "day" in str(sum_time_logs):
+            sum_time_logs = str(sum_time_logs).replace(" day", "")
+            sum_time_logs = "Дни: " + str(sum_time_logs)
         return templates.TemplateResponse(name="project.html", request=request, context={"login": user[1], "name": project_f[1],
         "description": project_f[2] if project_f[2] != None else "", "created_at": project_f[3],
-        "csrf_token": csrf_token, "project_id": project_f[0], "tasks": tasks, "duration": (str(sum_time_logs).replace("days", "дней")).replace("day", "день")})
+        "csrf_token": csrf_token, "project_id": project_f[0], "tasks": tasks, "duration": sum_time_logs})
     else: raise HTTPException(status_code=404, detail="Not found")
 
 @router.post("/delete_project/{project_id}", response_class=HTMLResponse)
@@ -130,7 +136,7 @@ async def update_project_g(request: Request, project_id: int, error: int, data: 
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
-    if not (0 <= error <= 5): raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
         error_all = None
@@ -146,6 +152,8 @@ async def update_project_g(request: Request, project_id: int, error: int, data: 
             if error == 4:
                 error_all = "Длина названия должна быть от 1 до 100 символов"
             if error == 5:
+                error_all = "Необходимо изменить минимум 1 поле"
+            if error == 6:
                 error_all = "Проект изменён"
         csrf_token = request.cookies.get("csrf_access_token")
         return templates.TemplateResponse(name="update_project.html", request=request, context={"login": user[1], "name": project_f[1],
@@ -159,7 +167,7 @@ async def update_project_p(request: Request, project_id: int, error: int, data: 
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
-    if not (0 <= error <= 5): raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     form = await request.form()
     name = form.get("name")
@@ -168,7 +176,7 @@ async def update_project_p(request: Request, project_id: int, error: int, data: 
     if type(project_f) != dict:
         update_project_f = await update_project(user[1], project_f[0], name, created_at, description)
         if update_project_f == True:
-            return RedirectResponse(url=f"/update_project/{project_f[0]}/5", status_code=303)
+            return RedirectResponse(url=f"/update_project/{project_f[0]}/6", status_code=303)
         else:
             error_g = update_project_f.get("code")
             if error_g:

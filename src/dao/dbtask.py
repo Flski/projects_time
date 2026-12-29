@@ -77,7 +77,7 @@ class DBTask:
     @classmethod
     async def update_task_by_id(cls, id, dct):
         try:
-            if dct.get("name"):
+            if dct.get("name") != None:
                 async with session_factory() as session:
                     found_task = await session.execute(text("SELECT name FROM tasks WHERE name=:name AND project_id=:project_id"),\
                     {"name": dct.get("name"), "project_id": dct.get("project_id")})
@@ -86,17 +86,17 @@ class DBTask:
                         await session.execute(sql, {"name": dct.get("name"), "id": id})
                         await session.commit()
                     else: return False
-            if dct.get("status"):
+            if dct.get("status") != None:
                 async with session_factory() as session:
                     sql = text("UPDATE tasks SET status=:status WHERE id=:id")
                     await session.execute(sql, {"status": dct.get("status"), "id": id})
                     await session.commit()
-            if dct.get("description"):
+            if dct.get("description") != None:
                 async with session_factory() as session:
                     sql = text("UPDATE tasks SET description=:description WHERE id=:id")
                     await session.execute(sql, {"description": dct.get("description"), "id": id})
                     await session.commit()
-            if dct.get("created_at"):
+            if dct.get("created_at") != None:
                 async with session_factory() as session:
                     sql = text("UPDATE tasks SET created_at=:created_at WHERE id=:id")
                     await session.execute(sql, {"created_at": dct.get("created_at"), "id": id})

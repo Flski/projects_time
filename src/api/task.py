@@ -132,10 +132,18 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
                 status = "Завершена"
             if task_f[3] == "pause":
                 status = "Пауза"
+
+            if "days" in str(sum_time_logs):
+                sum_time_logs = str(sum_time_logs).replace(" days", "")
+                sum_time_logs = "Дни: " + str(sum_time_logs)
+            if "day" in str(sum_time_logs):
+                sum_time_logs = str(sum_time_logs).replace(" day", "")
+                sum_time_logs = "Дни: " + str(sum_time_logs)
+
             return templates.TemplateResponse(name="task.html", request=request, context={"login": user[1],
             "project_id": project_f[0], "project_name": project_f[1], "project_created_at": project_f[3], "task_id": task_f[0], "name": task_f[1],
             "description": task_f[2] if task_f[2] != None else "", "status": status,
-            "created_at": task_f[4], "duration": (str(sum_time_logs).replace("days", "дней")).replace("day", "день") if sum_time_logs != None else sum_time_logs,
+            "created_at": task_f[4], "duration": sum_time_logs,
             "datetime_start": datetime_start, "datetime_end": datetime_end, "csrf_token": csrf_token})
         else: raise HTTPException(status_code=404, detail="Not found")
     else: raise HTTPException(status_code=404, detail="Not found")
@@ -162,7 +170,7 @@ async def update_task_g(request: Request, project_id: int, task_id: int, error: 
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
-    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 7): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
         task_f = await get_task(user[1], project_f[0], task_id)
@@ -195,6 +203,8 @@ async def update_task_g(request: Request, project_id: int, task_id: int, error: 
                 if error == 5:
                     error_all = "Длина названия должна быть от 1 до 100 символов"
                 if error == 6:
+                    error_all = "Необходимо изменить минимум 1 поле"
+                if error == 7:
                     error_all = "Задача изменена"
 
             return templates.TemplateResponse(name="update_task.html", request=request, context={"login": user[1],
@@ -211,7 +221,7 @@ async def update_task_p(request: Request, project_id: int, task_id: int, error: 
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
-    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 7): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
         task_f = await get_task(user[1], project_f[0], task_id)
@@ -224,7 +234,7 @@ async def update_task_p(request: Request, project_id: int, task_id: int, error: 
             datetime_end = form.get("datetime_end")
             update_task_f = await update_task(user[1], project_f[0], task_f[0], name, created_at, description, datetime_start, datetime_end)
             if update_task_f == True:
-                return RedirectResponse(url=f"/update_task/{project_f[0]}/{task_f[0]}/6", status_code=303)
+                return RedirectResponse(url=f"/update_task/{project_f[0]}/{task_f[0]}/7", status_code=303)
             else:
                 error_g = update_task_f.get("code")
                 if error_g:

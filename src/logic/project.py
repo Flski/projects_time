@@ -10,7 +10,7 @@ async def get_projects(login, srt, flr=None):
     if not projects: return []
     else:
         res = []
-                for i in projects:
+        for i in projects:
             tasks = await DBTask.get_tasks_by_project_id(i[0])
             if tasks:
                 if len([i for i in tasks if i[3] in ("start", "pause")]) > 0:
@@ -104,35 +104,44 @@ async def update_project(login, project_id, name=None, created_at=None, descript
         else:
             dct = {}
             dct["user_id"] = user[0]
-            if name:
-                if name.strip() != project[1]:
-                    if 1 <= len(name.strip()) <= 100:
-                        dct["name"] = name.strip()
-                    else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 4}
-            if created_at:
-                if created_at.strip() != project[3]:
-                    try:
-                        datetime_now = str(datetime.datetime.now(tz))[:19]
-                        if int(created_at.strip()[:4]) <= int(datetime_now.strip()[:4]) \
-                        and 1 <= int(created_at.strip()[5:7]) <= 12 and 1 <= int(created_at.strip()[8:10]) <= 31 and\
-                        0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:19]) <= 60:
-                            if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.fromisoformat(datetime_now):
-                               tasks_for_project = await DBTask.get_tasks_by_project_id(project[0])
-                               if tasks_for_project:
-                                   for i in tasks_for_project:
-                                       if datetime.datetime.fromisoformat(created_at.strip()) > datetime.datetime.fromisoformat(i[4]):
-                                           return {
-                                               "error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ",
-                                               "code": 3}
-                               dct["created_at"] = created_at.strip()
-                            else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
-                        else: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
-                    except: return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
-            if description:
-                if description != project[2]:
-                    if len(description) <= 10000:
-                        dct["description"] = description
-                    else: return {"error": "Описание не должно превышать 10000 символов", "code": 2}
+
+            if name.strip() == project[1] and created_at.strip() == project[3] and description == project[2]:
+                return {"error": "Необходимо изменить минимум 1 поле", "code": 5}
+
+            if name.strip() != project[1]:
+                if 1 <= len(name.strip()) <= 100:
+                    dct["name"] = name.strip()
+                else: return {"error": "Длина названия должна быть от 1 до 100 символов", "code": 4}
+
+            if created_at.strip() != project[3]:
+                try:
+                    datetime_now = str(datetime.datetime.now(tz))[:19]
+                    if int(created_at.strip()[:4]) <= int(datetime_now.strip()[:4]) \
+                            and 1 <= int(created_at.strip()[5:7]) <= 12 and 1 <= int(created_at.strip()[8:10]) <= 31 and \
+                            0 <= int(created_at.strip()[11:13]) <= 23 and 0 <= int(
+                        created_at.strip()[14:16]) <= 60 and 0 <= int(created_at.strip()[17:19]) <= 60:
+                        if datetime.datetime.fromisoformat(created_at.strip()) <= datetime.datetime.fromisoformat(
+                                datetime_now):
+                            tasks_for_project = await DBTask.get_tasks_by_project_id(project[0])
+                            if tasks_for_project:
+                                for i in tasks_for_project:
+                                    if datetime.datetime.fromisoformat(created_at.strip()) > datetime.datetime.fromisoformat(i[4]):
+                                        return {
+                                            "error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ",
+                                            "code": 3}
+                            dct["created_at"] = created_at.strip()
+                        else:
+                            return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
+                    else:
+                        return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
+                except:
+                    return {"error": "Дата и время должны соответсвовать формату ГГГГ-ММ-ДД ЧЧ:ММ", "code": 3}
+
+            if description != project[2]:
+                if len(description) <= 10000:
+                    dct["description"] = description
+                else: return {"error": "Описание не должно превышать 10000 символов", "code": 2}
+
             if await DBProject.update_project_by_id(project[0], dct):
                 return True
             else: return {"error": "Проект с данным названием уже существует", "code": 1}
