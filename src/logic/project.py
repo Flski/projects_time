@@ -10,15 +10,22 @@ async def get_projects(login, srt, flr=None):
     if not projects: return []
     else:
         res = []
-        for i in projects:
+                for i in projects:
             tasks = await DBTask.get_tasks_by_project_id(i[0])
             if tasks:
                 if len([i for i in tasks if i[3] in ("start", "pause")]) > 0:
                    res.append([i, "Активный"])
+                   continue
                 if len([i for i in tasks if i[3] == "passive"]) == len(tasks):
                     res.append([i, "Пассивный"])
+                    continue
                 if len([i for i in tasks if i[3] == "stop"]) == len(tasks):
-                    res.append([i, "Завершенный"])
+                    res.append([i, "Завершённый"])
+                    continue
+                if len([i for i in tasks if i[3] == "passive"]) > 0:
+                    if (len([i for i in tasks if i[3] == "stop"]) + len([i for i in tasks if i[3] == "passive"])) == len(tasks):
+                        res.append([i, "Активный"])
+                        continue
             else: res.append([i, "Пассивный"])
         if flr == 1:
             res = [i for i in res if i[1] == "Активный"]
