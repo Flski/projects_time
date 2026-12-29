@@ -66,7 +66,7 @@ async def update_password_g(request: Request, error: int, data: TokenPayload=Dep
         if error == 2:
             error_all = "Пароль должен содержать хотя бы одну букву (русскую или английскую) и одну цифру одновременно"
         if error == 3:
-            error_all = "Пароли совадают"
+            error_all = "Пароли совпадают"
         if error == 4:
             error_all = "Неверный пароль"
         if error == 5:

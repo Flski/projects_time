@@ -32,7 +32,7 @@
 <article>
 <div class="content">
   <form action="/delete_profile/{{error}}" method="POST">
-    <h1>Удаление профиля</h1>
+    <h1>Удаление учётной записи</h1>
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     {% if error != 0 %}
     <p><textarea class="error" readonly>Ошибка: {{error_all}}</textarea></p>
