@@ -46,7 +46,7 @@ class DBTimelog:
     @classmethod
     async def add_time_log(cls, dct):
         try:
-            if dct.get("datetime_start") and dct.get("datetime_end"):
+            if dct.get("datetime_start") != None and dct.get("datetime_end") != None:
                 async with session_factory() as session:
                     sql = text("""INSERT INTO time_logs (datetime_start, datetime_end, task_id)
                     VALUES (:datetime_start, :datetime_end, :task_id)                    
@@ -55,7 +55,7 @@ class DBTimelog:
                     "datetime_end": dct.get("datetime_end"), "task_id": dct.get("task_id")})
                     await session.commit()
                     return True
-            if dct.get("datetime_start") and not dct.get("datetime_end"):
+            if dct.get("datetime_start") != None and dct.get("datetime_end") == None:
                 async with session_factory() as session:
                     sql = text("""INSERT INTO time_logs (datetime_start, task_id)
                     VALUES (:datetime_start, :task_id)""")

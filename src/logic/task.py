@@ -54,7 +54,7 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
             dct["project_id"] = project[0]
             tz = datetime.timezone(datetime.timedelta(hours=3), name="MSC")
 
-            if created_at:
+            if created_at.strip():
                 try:
                     datetime_now = str(datetime.datetime.now(tz))[:19]
                     if int(created_at.strip()[:4]) <= int(datetime_now.strip()[:4]) \
@@ -78,19 +78,22 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
                     return {"error": "Описание не должно превышать 10000 символов", "code": 4}
 
             if await DBTask.add_task(dct):
-                if not datetime_start and not datetime_end: return True
+                if not datetime_start.strip() and not datetime_end.strip(): return True
                 else:
                     dct1 = {}
                     dct2 = {}
                     task = await DBTask.get_task_by_name(name.strip(), project[0])
                     dct1["task_id"] = task[0]
-                    if datetime_end and not datetime_start: return {"error": "Дата и время завершения не могут быть введены без"
-                    "даты и времени начала", "code": 3}
+                    if datetime_end.strip() and not datetime_start.strip():
+                        await DBTask.delete_task_by_id(task[0])
+                        return {"error": "Дата и время завершения не могут быть введены без"
+                        "даты и времени начала", "code": 3}
 
-                    if datetime_start and not datetime_end: dct2["status"] = "start"
-                    if datetime_start and datetime_end: dct2["status"] = "stop"
+                    if not datetime_start.strip() and not datetime_end.strip(): dct2["status"] = "passive"
+                    if datetime_start.strip() and not datetime_end.strip(): dct2["status"] = "start"
+                    if datetime_start.strip() and datetime_end.strip(): dct2["status"] = "stop"
 
-                    if datetime_start:
+                    if datetime_start.strip():
                         try:
                             datetime_now = str(datetime.datetime.now(tz))[:19]
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
@@ -99,34 +102,43 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
                                 if datetime.datetime.fromisoformat(dct["created_at"]) <= datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_start"] = datetime_start.strip()
                                 else:
+                                    await DBTask.delete_task_by_id(task[0])
                                     return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
                             else:
+                                await DBTask.delete_task_by_id(task[0])
                                 return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
                         except:
+                            await DBTask.delete_task_by_id(task[0])
                             return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
 
-                    if datetime_end:
+                    if datetime_end.strip():
                         try:
                             datetime_now = str(datetime.datetime.now(tz))[:19]
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_end.strip()[5:7]) <= 12 and 1 <= int(datetime_end.strip()[8:10]) <= 31 and \
-                            0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip(tz)[17:19]) <= 60:
+                            0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip()[17:19]) <= 60:
                                 if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_end.strip()) <= \
                                 datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_end"] = datetime_end.strip()
                                 else:
+                                    await DBTask.delete_task_by_id(task[0])
                                     return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
                             else:
+                                await DBTask.delete_task_by_id(task[0])
                                 return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
                         except:
+                            await DBTask.delete_task_by_id(task[0])
                             return {"error": "Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС", "code": 2}
 
-                    if dct1.get("datetime_start") and dct1.get("datetime_end"):
+                    if dct1.get("datetime_start") != None and dct1.get("datetime_end") != None:
                         await DBTask.update_task_by_id(task[0], dct2)
-                    if dct1.get("datetime_start") and not dct1.get("datetime_end"):
+                    if dct1.get("datetime_start") != None and dct1.get("datetime_end") == None:
                         await DBTask.update_task_by_id(task[0], dct2)
-                    if not dct1.get("datetime_start") and not dct1.get("datetime_end"):
+                    if dct1.get("datetime_start") == None and dct1.get("datetime_end") != None:
+                        await DBTask.delete_task_by_id(task[0])
                         return {"error": "Дата и время завершения не могут быть введены без даты и времени начала", "code": 3}
+                    if dct1.get("datetime_start") == None and dct1.get("datetime_end") == None:
+                        return True
 
                     if await DBTimelog.add_time_log(dct1):
                         return True
@@ -205,6 +217,7 @@ async def update_task(login, project_id, task_id, name, created_at=None, descrip
                     if time_logs:
                         if datetime_start.strip() == time_logs[0][1] and datetime_end.strip() == time_logs[0][2]: return True
 
+                    if not datetime_start.strip() and not datetime_end.strip(): dct2["status"] = "passive"
                     if datetime_start.strip() and not datetime_end.strip(): dct2["status"] = "start"
                     if datetime_start.strip() and datetime_end.strip(): dct2["status"] = "stop"
 
@@ -225,7 +238,7 @@ async def update_task(login, project_id, task_id, name, created_at=None, descrip
 
                     if datetime_end.strip():
                         try:
-                            datetime_now = str(datetime.datetime.now())[:19]
+                            datetime_now = str(datetime.datetime.now(tz))[:19]
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_end.strip()[5:7]) <= 12 and 1 <= int(datetime_end.strip()[8:10]) <= 31 and \
                             0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip()[17:19]) <= 60:
