@@ -117,7 +117,7 @@ async def add_task(login, project_id, name, created_at=None, description=None, d
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_end.strip()[5:7]) <= 12 and 1 <= int(datetime_end.strip()[8:10]) <= 31 and \
                             0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip()[17:19]) <= 60:
-                                if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_end.strip()) <= \
+                                if datetime.datetime.fromisoformat(datetime_start.strip()) < datetime.datetime.fromisoformat(datetime_end.strip()) <= \
                                 datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_end"] = datetime_end.strip()
                                 else:
@@ -242,7 +242,7 @@ async def update_task(login, project_id, task_id, name, created_at=None, descrip
                             if int(datetime_start.strip()[:4]) <= int(datetime_now.strip()[:4]) \
                             and 1 <= int(datetime_end.strip()[5:7]) <= 12 and 1 <= int(datetime_end.strip()[8:10]) <= 31 and \
                             0 <= int(datetime_end.strip()[11:13]) <= 23 and 0 <= int(datetime_end.strip()[14:16]) <= 60 and 0 <= int(datetime_end.strip()[17:19]) <= 60:
-                                if datetime.datetime.fromisoformat(datetime_start.strip()) <= datetime.datetime.fromisoformat(datetime_end.strip()) <= \
+                                if datetime.datetime.fromisoformat(datetime_start.strip()) < datetime.datetime.fromisoformat(datetime_end.strip()) <= \
                                 datetime.datetime.fromisoformat(datetime_now):
                                     dct1["datetime_end"] = datetime_end.strip()
                                 else:

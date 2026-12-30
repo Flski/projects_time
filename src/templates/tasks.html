@@ -43,8 +43,8 @@
   {% endif %}
   <p><a href="/add_task/{{project_id}}/0">Новая задача</a></p>
   <p><a href="/projects/1/1/0">Переход к проектам</a></p>
-  <p><a href="/tasks/{{project_id}}/{{page}}/1/{{flr}}">Сортировка по возрастанию</a>
-  <a href="/tasks/{{project_id}}/{{page}}/2/{{flr}}">Сортировка по убыванию</a></p>
+  <p><a href="/tasks/{{project_id}}/{{page}}/1/{{flr}}">Сортировка по возрастанию даты создания</a>
+  <a href="/tasks/{{project_id}}/{{page}}/2/{{flr}}">Сортировка по убыванию даты создания</a></p>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/0">Все задачи</a>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/1">Задачи (старт)</a>
   <p><a href="/tasks/{{project_id}}/1/{{srt}}/2">Задачи (пауза)</a>
@@ -64,7 +64,7 @@
         Статус: Пассивный
       {% endif %}
       {% if i[3] == "stop" %}
-        Статус: Завершенная
+        Статус: Завершённая
       {% endif %}
     <a href="/task/{{project_id}}/{{i[0]}}">Просмотр и изменение</a></p>
     </li>

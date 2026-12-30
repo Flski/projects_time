@@ -53,7 +53,7 @@ async def add_task_g(request: Request, project_id: int, error: int, data: TokenP
         error_all = None
         if error > 0:
             if error == 1:
-                error_all = "Задача с данныи названием уже есть для проекта"
+                error_all = "Задача с данным названием уже есть для проекта"
             if error == 2:
                 error_all = ("Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС, "
                              "дата и время создания должны быть не больше текущих даты и времени, "
@@ -129,7 +129,7 @@ async def task_g(request: Request, project_id: int, task_id: int, data: TokenPay
             if task_f[3] == "start":
                 status = "Старт"
             if task_f[3] == "stop":
-                status = "Завершена"
+                status = "Завершённая"
             if task_f[3] == "pause":
                 status = "Пауза"
 
