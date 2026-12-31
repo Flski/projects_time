@@ -46,7 +46,7 @@ async def add_task_g(request: Request, project_id: int, error: int, data: TokenP
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
-    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 5): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
         csrf_token = request.cookies.get("csrf_access_token")
@@ -56,17 +56,13 @@ async def add_task_g(request: Request, project_id: int, error: int, data: TokenP
                 error_all = "Задача с данным названием уже есть для проекта"
             if error == 2:
                 error_all = ("Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС, "
-                             "дата и время создания должны быть не больше текущих даты и времени, "
-                             "дата и время старта должны быть не меньше даты и времени создания, "
-                             "дата и время старта должна быть меньше даты и времени завершения, "
-                             "дата и время завершения не могут быть введены без даты и времени старта")
-            if error == 3:
-                error_all = "Дата и время завершения не может быть введена без даты и времени начала"
+                             "Дата и время создания задачи должны быть меньше или равными текущим дате и времени, "
+                             "Дата и время создания задачи должны быть больше или равными дате и времени создания проекта")
             if error == 4:
                 error_all = "Описание не должно превышать 10000 символов"
-            if error == 5:
+            if error == 3:
                 error_all = "Длина названия должна быть от 1 до 100 символов"
-            if error == 6:
+            if error == 5:
                 error_all = "Задача создана"
         return templates.TemplateResponse(name="add_task.html", request=request, context={"login": user[1],
         "project_id": project_f[0], "csrf_token": csrf_token, "error": error, "error_all": error_all})
@@ -77,18 +73,16 @@ async def add_task_p(request: Request, project_id: int, error: int, data: TokenP
     user = await DBUser.get_user_by_login(data.sub)
     if not user: raise HTTPException(status_code=403, detail="No access")
     if type(error) != int: raise HTTPException(status_code=404, detail="Not found")
-    if not (0 <= error <= 6): raise HTTPException(status_code=404, detail="Not found")
+    if not (0 <= error <= 5): raise HTTPException(status_code=404, detail="Not found")
     project_f = await get_project(user[1], project_id)
     if type(project_f) != dict:
         form = await request.form()
         name = form.get("name")
         created_at = form.get("created_at")
         description = form.get("description")
-        datetime_start = form.get("datetime_start")
-        datetime_end = form.get("datetime_end")
-        add_task_f = await add_task(user[1], project_id, name, created_at, description, datetime_start, datetime_end)
+        add_task_f = await add_task(user[1], project_id, name, created_at, description)
         if add_task_f == True:
-            return RedirectResponse(url=f"/add_task/{project_f[0]}/6", status_code=303)
+            return RedirectResponse(url=f"/add_task/{project_f[0]}/5", status_code=303)
         else:
             error_g = add_task_f.get("code")
             if error_g:
@@ -193,11 +187,9 @@ async def update_task_g(request: Request, project_id: int, task_id: int, error: 
                 if error == 2:
                     error_all = ("Дата и время должны соответствовать формату ГГГГ-ММ-ДД ЧЧ:ММ:СС, "
                              "дата и время создания должны быть не больше текущих даты и времени, "
-                             "дата и время старта должны быть не меньше даты и времени создания, "
-                             "дата и время старта должна быть меньше даты и времени завершения, "
-                             "дата и время завершения не могут быть введены без даты и времени старта")
+                              "дата и время создания задачи должны быть больше или равными дате и времени создания проекта")
                 if error == 3:
-                    error_all = "Дата и время завершения не может быть введена без даты и времени начала"
+                    error_all = "Дата и время создания не должны превышать дату и время старта задачи"
                 if error == 4:
                     error_all = "Описание не должно превышать 10000 символов"
                 if error == 5:
@@ -230,9 +222,7 @@ async def update_task_p(request: Request, project_id: int, task_id: int, error: 
             name = form.get("name")
             created_at = form.get("created_at")
             description = form.get("description")
-            datetime_start = form.get("datetime_start")
-            datetime_end = form.get("datetime_end")
-            update_task_f = await update_task(user[1], project_f[0], task_f[0], name, created_at, description, datetime_start, datetime_end)
+            update_task_f = await update_task(user[1], project_f[0], task_f[0], name, created_at, description)
             if update_task_f == True:
                 return RedirectResponse(url=f"/update_task/{project_f[0]}/{task_f[0]}/7", status_code=303)
             else:

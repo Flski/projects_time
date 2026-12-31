@@ -110,7 +110,7 @@ class DBTask:
         with session_factory() as session:
             sql = text("""
                SELECT tasks.id, tasks.name, tasks.description, tasks.status, tasks.created_at, tasks.project_id, 
-               time_logs.id, time_logs.datetime_start, time_logs.datetime_end, time_logs.task_id 
+               time_logs.id, time_logs.datetime_start, time_logs.datetime_end, time_logs.duration, time_logs.comment, time_logs.task_id 
                FROM tasks
                JOIN time_logs ON tasks.id=time_logs.task_id
                WHERE tasks.project_id=:project_id;
